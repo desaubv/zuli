@@ -14,7 +14,8 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
-      }
+      },
+      "package": "com.desaubv.zuli"
     },
     "web": {
       "favicon": "./assets/zuli_512.png",
@@ -28,6 +29,16 @@
       "expo-font",
       "expo-sqlite",
       "expo-asset"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "756a3337-09bc-48c6-bde2-bdf558c4972e"
+      }
+    }
   }
 }

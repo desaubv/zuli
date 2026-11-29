@@ -10,16 +10,21 @@
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.0",
+    "expo-application": "^58.1.2",
+    "expo-asset": "^58.0.21",
     "expo-constants": "~58.0.16",
     "expo-document-picker": "~58.0.5",
+    "expo-file-system": "^58.0.15",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
+    "expo-keep-awake": "^58.0.4",
     "expo-linking": "~58.0.17",
     "expo-notifications": "~58.1.10",
     "expo-router": "~58.0.33",
     "expo-secure-store": "~58.0.3",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "^58.0.7",
     "lucide-react-native": "^1.52.0",
     "punycode": "^2.3.1",
     "react": "19.3.0",
@@ -37,9 +42,11 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
-    "web": "expo start --web"
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "prebuild": "npx expo prebuild --platform android",
+    "build": "cd android; .\\gradlew assembleRelease"
   },
   "private": true
 }
