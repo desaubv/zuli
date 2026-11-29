@@ -16,6 +16,7 @@ const Button = ({
     children,
     href,
     onPress,
+    onPressIn,
 
     variant = "primary",
     fontSize="default",
@@ -157,6 +158,7 @@ const Button = ({
     return (
         <TouchableOpacity
             onPress={handlePress}
+            onPressIn={onPressIn}
             disabled={disabled}
             activeOpacity={0.7}
             style={[styles.button, customStyle, style]}

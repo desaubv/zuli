@@ -5,7 +5,7 @@ import Text from 'components/Text/Text';
 import Button from 'components/ui/Button';
 import NoteRepository from 'database/repositories/note';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ChevronLeft, Eye, Pencil } from 'lucide-react-native';
+import { Bold, ChevronLeft, Code, Eye, FileBraces, Heading1, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
 import React, { useEffect, useState, useRef } from 'react';
 import Markdown from 'react-native-markdown-display';
 import {
@@ -16,6 +16,7 @@ import {
     Platform,
     useWindowDimensions,
     ScrollView,
+    Keyboard,
 } from 'react-native';
 import { formatDate } from 'services/dates';
 
@@ -23,16 +24,27 @@ import { useTheme } from 'theme/useTheme';
 import Line from 'components/layout/Line';
 
 const Note = () => {
-    const { theme } = useTheme();
     const { edit, id_note } = useLocalSearchParams();
     const { width } = useWindowDimensions();
+    const { theme } = useTheme();
 
-    const [note, setNote] = useState(null);
-    const [isDirty, setIsDirty] = useState(false);
-    const [editMode, setEditMode] = useState(edit === "true" ? true : false);
-
-    const noteRef = useRef(null);
     const revisionRef = useRef(0);
+    const contentInputRef = useRef(null);
+    const noteRef = useRef(null);
+
+    const [editMode, setEditMode] = useState(edit === "true" ? true : false);
+    const [isDirty, setIsDirty] = useState(false);
+    const [note, setNote] = useState(null);
+
+    const [keyboard, setKeyboard] = useState({
+        isOpen: false,
+        height: 0
+    });
+
+    const [selection, setSelection] = useState({
+        start: 0,
+        end: 0
+    });
 
     const isMobile = width < 768;
 
@@ -48,6 +60,17 @@ const Note = () => {
         getNote();
     }, [id_note]);
 
+    // Debounce: guardar después de 2 segundos sin cambios
+    useEffect(() => {
+        if (!isDirty) return;
+
+        const timeout = setTimeout(() => {
+            saveNote().catch(console.error);
+        }, 2000);
+
+        return () => clearTimeout(timeout);
+    }, [note?.title, note?.content, isDirty]);
+
     // Actualizar nota localmente
     const handleChange = (property, value) => {
         const updatedNote = {
@@ -61,6 +84,57 @@ const Note = () => {
         setNote(updatedNote);
         setIsDirty(true);
     };
+
+    useEffect(() => {
+        const showEvent = Platform.OS === 'ios'
+            ? 'keyboardWillShow'
+            : 'keyboardDidShow';
+
+        const hideEvent = Platform.OS === 'ios'
+            ? 'keyboardWillHide'
+            : 'keyboardDidHide';
+
+        const showListener = Keyboard.addListener(showEvent, (event) => {
+            console.log("KB Open");
+
+            setKeyboard({
+                isOpen: true,
+                height: event.endCoordinates.height
+            });
+        });
+
+        const hideListener = Keyboard.addListener(hideEvent, () => {
+            console.log("KB Closed");
+
+            setKeyboard({
+                isOpen: false,
+                height: 0
+            });
+        });
+
+        return () => {
+            showListener.remove();
+            hideListener.remove();
+        };
+    }, []);
+
+
+    // Salir guardando cambios pendientes
+    const handleBack = async () => {
+        try {
+            if (isDirty) {
+                await saveNote();
+            }
+        } catch (error) {
+            console.error('Error guardando nota:', error);
+        }
+
+        router.replace('/notebooks');
+    };
+
+    const handleEdit = () => {
+        setEditMode(!editMode);
+    }
 
     // Guardar en SQLite
     const saveNote = async () => {
@@ -95,33 +169,30 @@ const Note = () => {
         }
     };
 
-    // Debounce: guardar después de 2 segundos sin cambios
-    useEffect(() => {
-        if (!isDirty) return;
+    const insertMarkdown = (before, after = before) => {
+        const { start, end } = selection;
+        const content = noteRef.current.content;
 
-        const timeout = setTimeout(() => {
-            saveNote().catch(console.error);
-        }, 2000);
+        const selected = content.substring(start, end);
 
-        return () => clearTimeout(timeout);
-    }, [note?.title, note?.content, isDirty]);
+        const newContent =
+            content.substring(0, start) +
+            before + selected + after +
+            content.substring(end);
 
-    // Salir guardando cambios pendientes
-    const handleBack = async () => {
-        try {
-            if (isDirty) {
-                await saveNote();
-            }
-        } catch (error) {
-            console.error('Error guardando nota:', error);
-        }
+        handleChange('content', newContent);
 
-        router.replace('/notebooks');
+        const newPosition = start + before.length + selected.length;
+
+        requestAnimationFrame(() => {
+            setSelection({
+                start: newPosition,
+                end: newPosition
+            });
+        });
     };
 
-    const handleEdit = () => {
-        setEditMode(!editMode);
-    }
+
 
     const wordCount = note?.content?.trim()
         ? note.content.trim().split(/\s+/).length
@@ -168,7 +239,7 @@ const Note = () => {
 
         contentInput: {
             paddingHorizontal: theme.spacing.md,
-            backgroundColor: theme.colors.surface+"81",
+            backgroundColor: theme.colors.surface + "81",
             borderRadius: theme.radius.md,
             flex: 1,
             fontSize: 16,
@@ -178,7 +249,9 @@ const Note = () => {
             textAlignVertical: 'top',
             paddingVertical: theme.spacing.md,
             outlineStyle: 'none',
-            marginHorizontal: theme.spacing.xs
+            marginHorizontal: theme.spacing.xs,
+
+            marginBottom: keyboard.height * 0.7 + theme.spacing.xl,
         },
 
         footer: {
@@ -199,6 +272,35 @@ const Note = () => {
             fontFamily: theme.text.fonts.semibold,
             color: theme.text.secondary,
             left: -theme.spacing.md,
+        },
+
+        toolBar: {
+            position: "absolute",
+            width: "100%",
+            minHeight: 20,
+            backgroundColor: theme.colors.surface,
+
+            padding: theme.spacing.xs,
+            borderRadius: theme.radius.sm,
+            bottom: keyboard.height * 0.7,
+            borderColor: "#c8cdd4",
+            borderWidth: 1,
+        },
+        toolBarContainer: {
+            width: "100%",
+            minHeight: 20,
+            backgroundColor: theme.colors.surface,
+
+            flexDirection: "row",
+            justifyContent: "flex-start",
+            alignItems: "center",
+            gap: theme.spacing.xs,
+        },
+        sep: {
+            width: 1,
+            height: "75%",
+            backgroundColor: "#c8cdd4",
+            borderRadius: theme.radius.full
         }
     });
 
@@ -239,7 +341,8 @@ const Note = () => {
         code_inline: {
             backgroundColor: theme.colors.surface,
             borderRadius: 8,
-            
+            padding: 0,
+
             fontFamily: theme.text.fonts.code,
         },
 
@@ -247,7 +350,8 @@ const Note = () => {
             backgroundColor: theme.colors.surface,
             borderRadius: 8,
             padding: 12,
-            
+            marginBottom: theme.spacing.md,
+
             fontFamily: theme.text.fonts.code,
         },
 
@@ -260,8 +364,10 @@ const Note = () => {
 
         blockquote: {
             borderLeftColor: theme.colors.primary,
-            borderLeftWidth: 3,
+            borderLeftWidth: 4,
             paddingLeft: 12,
+
+            marginVertical: theme.spacing.md,
         },
 
         link: {
@@ -336,11 +442,17 @@ const Note = () => {
                     {
                         editMode ? (
                             <TextInput
+                                ref={contentInputRef}
+
                                 style={styles.contentInput}
                                 value={note.content}
                                 onChangeText={(value) =>
                                     handleChange('content', value)
                                 }
+                                onSelectionChange={(event) => {
+                                    setSelection(event.nativeEvent.selection);
+                                }}
+                                selection={selection}
                                 placeholder="Comienza a escribir..."
                                 placeholderTextColor={theme.colors.text.secondary}
                                 multiline
@@ -374,6 +486,151 @@ const Note = () => {
                     </View>
                 </View>
             </KeyboardAvoidingView>
+
+            {
+                keyboard.isOpen
+                    ? (
+                        <ScrollView
+                            style={styles.toolBar}
+                            showsHorizontalScrollIndicator={false}
+                            keyboardShouldPersistTaps="always"
+                            horizontal
+                        >
+                            <View style={styles.toolBarContainer}>
+                                <Button
+                                    icon={Bold}
+                                    iconStrokeWidth={3}
+                                    variant="ghost"
+
+
+                                    onPress={() => insertMarkdown('**')}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Italic}
+                                    variant="ghost"
+
+
+                                    onPress={() => insertMarkdown('*')}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Strikethrough}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown('~~')}
+
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Heading1}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown('# ', "")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Heading2}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown('## ', "")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Heading3}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown('### ', "")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={List}
+                                    variant="ghost"
+                                    
+                                    onPress={() => insertMarkdown('- ', "")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={ListOrdered}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown('1. ', "")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Quote}
+                                    variant="ghost"
+
+                                    
+                                    onPress={() => insertMarkdown('> ', "")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Minus}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown("", "\n---")}
+
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Code}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown('`')}
+
+                                />
+
+                                <View style={styles.sep} />
+
+
+                                <Button
+                                    icon={FileBraces}
+                                    variant="ghost"
+                                    onPress={() => insertMarkdown("```\n", "\n```")}
+                                />
+
+                                <View style={styles.sep} />
+
+
+                                <Button
+                                    icon={Table}
+                                    variant="ghost"
+
+                                    onPress={() => insertMarkdown("", "|  |  |\n|--|--|\n|  |  |")}
+                                />
+
+                                <View style={styles.sep} />
+
+                                <Button
+                                    icon={Link}
+                                    variant="ghost"
+                                    onPress={() => insertMarkdown("[", "](Ingrese el link o URL)")}
+                                />
+                            </View>
+                        </ScrollView>
+                    ) : null
+            }
         </View>
     ) : null;
 };
