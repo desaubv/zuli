@@ -21,7 +21,7 @@ const NoteItem = ({ note, getNotebooks }) => {
 
     useEffect(() => {
         if (confirm) {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+            Haptics.impactAsync(Haptics.NotificationFeedbackType.Warning);
         }
     }, [confirm]);
 

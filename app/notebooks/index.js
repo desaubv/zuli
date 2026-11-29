@@ -218,7 +218,7 @@ const EditNotebookModal = ({ notebook, modalOpened, onSuccess, onClose }) => {
     if (!notebook) return null;
 
     useState(() => {
-        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+        Haptics.impactAsync(Haptics.NotificationFeedbackType.Warning);
     }, []);
 
     const { theme } = useTheme();
@@ -295,7 +295,7 @@ const EditNotebookModal = ({ notebook, modalOpened, onSuccess, onClose }) => {
                 <Button
                     style={{ marginTop: theme.spacing.lg }}
                     onPress={form.submit}
-                >Actualizar</Button>
+                >Guardar</Button>
 
 
                 <Button
