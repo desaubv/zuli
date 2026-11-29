@@ -13,6 +13,9 @@ const baseTheme = {
             semibold:   "Outfil-SemiBold",
             bold:       "Outfil-Bold",
             extrabold:  "Outfil-ExtraBold",
+            
+            mono:  "DM-Mono",
+            monoBold:  "DM-Mono-Bold",
 
             code: "Google-Sans-Code"
         },

@@ -324,6 +324,11 @@ export default function ColorPicker({
             color: colors.text,
             fontSize: theme.text.baseSize,
             fontFamily: theme.text.fonts.regular,
+
+
+
+            outlineStyle: 'none',
+            outlineWidth: 0,
         },
 
         applyButton: {

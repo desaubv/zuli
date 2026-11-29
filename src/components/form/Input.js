@@ -164,6 +164,9 @@ export default function Input({
             textAlignVertical: textAlignVertical ?? (
                 multiline ? "top" : "center"
             ),
+
+            outlineStyle: 'none',
+            outlineWidth: 0,
         },
 
         inputWithLeftIcon: {},

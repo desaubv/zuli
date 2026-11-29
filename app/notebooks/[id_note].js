@@ -5,7 +5,7 @@ import Text from 'components/Text/Text';
 import Button from 'components/ui/Button';
 import NoteRepository from 'database/repositories/note';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bold, ChevronLeft, Code, Eye, FileBraces, Heading1, Heading2, Heading3, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
+import { Bold, ChevronLeft, Code, Eye, FileBraces, Heading1, Heading2, Heading3, Info, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
 import React, { useEffect, useState, useRef } from 'react';
 import Markdown from 'react-native-markdown-display';
 import {
@@ -22,6 +22,7 @@ import { formatDate } from 'services/dates';
 
 import { useTheme } from 'theme/useTheme';
 import Line from 'components/layout/Line';
+import Modal from 'components/modal/Modal';
 
 const Note = () => {
     const { edit, id_note } = useLocalSearchParams();
@@ -47,6 +48,32 @@ const Note = () => {
     });
 
     const isMobile = width < 768;
+
+    // Quitar edit on ESC y alternar en CTRL + E
+    useEffect(() => {
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setEditMode(false);
+            }
+
+            if (event.key === 'e' && event.ctrlKey) {
+                event.preventDefault();
+                setEditMode(!editMode);
+            }
+        };
+
+        if (typeof window !== 'undefined') {
+            if (!window.addEventListener) return;
+            window.addEventListener('keydown', handleKeyDown);
+        }
+
+        return () => {
+            if (typeof window !== 'undefined') {
+                if (!window.addEventListener) return;
+                window.removeEventListener('keydown', handleKeyDown);
+            }
+        };
+    }, [editMode]);
 
     // Cargar nota
     useEffect(() => {
@@ -192,6 +219,58 @@ const Note = () => {
         });
     };
 
+    const kbEvents = {
+        "KeyB": { alt: false, shift: false, chars: ['**'] },
+        "KeyI": { alt: false, shift: false, chars: ['*'] },
+        "KeyS": { alt: false, shift: false, chars: ['~~'] },
+        "Digit1": { alt: false, shift: false, chars: ['# ', ""] },
+        "Digit2": { alt: false, shift: false, chars: ['## ', ""] },
+        "Digit3": { alt: false, shift: false, chars: ['### ', ""] },
+        "Digit7": { alt: false, shift: true, chars: ['- ', ""] },
+        "Digit8": { alt: false, shift: true, chars: ['1. ', ""] },
+        "KeyQ": { alt: false, shift: true, chars: ['> ', ""] },
+        "KeyC": [
+            { alt: false, shift: true, chars: ['`'] },
+            { alt: true, shift: false, chars: ["```\n", "\n```"] }
+        ],
+        "keyk": { alt: false, shift: false, chars: ["[", "](Ingrese el link o URL)"] },
+        "KeyE": { custom: () => setEditMode(false) }
+    }
+
+    // Manejar eventos de teclado
+    const keyboardEvent = (event) => {
+        if (!event.ctrlKey) return;
+
+        const { code, shiftKey, altKey } = event;
+        const kbEvent = kbEvents[code] || null;
+
+        function execEvent(kbEvent) {
+            const { shift, alt, chars, custom } = kbEvent;
+            if (custom) {
+                event.preventDefault();
+
+                custom();
+                return;
+            }
+
+            if (shift && !shiftKey) return;
+            if (alt && !altKey) return;
+
+            event.preventDefault();
+            insertMarkdown(chars[0], chars[1]);
+        }
+
+        if (kbEvent != null) {
+            if (Array.isArray(kbEvent)) {
+                kbEvent.forEach((event) => execEvent(event));
+                return;
+            }
+
+            execEvent(kbEvent);
+        }
+
+    }
+
 
 
     const wordCount = note?.content?.trim()
@@ -228,7 +307,10 @@ const Note = () => {
             fontFamily: theme.text.fonts.semibold,
             color: theme.text.primary,
             margin: 0,
-            padding: 0
+            padding: 0,
+
+            outlineStyle: 'none',
+            outlineWidth: 0,
         },
 
         divider: {
@@ -245,13 +327,13 @@ const Note = () => {
             fontSize: 16,
             lineHeight: 27,
             color: theme.text.primary,
-            fontFamily: theme.text.fonts.regular,
+            fontFamily: theme.text.fonts.mono,
             textAlignVertical: 'top',
             paddingVertical: theme.spacing.md,
             outlineStyle: 'none',
             marginHorizontal: theme.spacing.xs,
 
-            marginBottom: keyboard.height * 0.7 + theme.spacing.xl,
+            marginBottom: keyboard.isOpen ? keyboard.height * 0.7 + theme.spacing.xl : undefined,
         },
 
         footer: {
@@ -275,20 +357,31 @@ const Note = () => {
         },
 
         toolBar: {
-            position: "absolute",
+            position: isMobile ? "absolute" : undefined,
+            maxHeight: theme.spacing.xl * 1.5,
             width: "100%",
             minHeight: 20,
             backgroundColor: theme.colors.surface,
 
+            flexDirection: "row",
+            justifyContent: "flex-end",
+            alignItems: "center",
+
             padding: theme.spacing.xs,
             borderRadius: theme.radius.sm,
-            bottom: keyboard.height * 0.7,
-            borderColor: "#c8cdd4",
-            borderWidth: 1,
+            bottom: isMobile ? keyboard.height * 0.7 : undefined,
+            marginBottom: isMobile ? 0 : theme.spacing.sm,
+        },
+
+        toolBarScroll: {
+            maxHeight: theme.spacing.xl * 1.5,
+            width: "100%",
+            height: "100%",
+
         },
         toolBarContainer: {
             width: "100%",
-            minHeight: 20,
+            height: "100%",
             backgroundColor: theme.colors.surface,
 
             flexDirection: "row",
@@ -301,6 +394,10 @@ const Note = () => {
             height: "75%",
             backgroundColor: "#c8cdd4",
             borderRadius: theme.radius.full
+        },
+
+        infoButton: {
+            marginLeft: "auto",
         }
     });
 
@@ -380,7 +477,17 @@ const Note = () => {
             backgroundColor: theme.colors.border,
 
             height: 2,
+        },
+
+        table: {
+            marginVertical: theme.spacing.xs,
+            overflow: 'hidden',
+        },
+
+        tr: {
+            minHeight: theme.spacing.lg - 5
         }
+
     };
 
     return note ? (
@@ -440,6 +547,13 @@ const Note = () => {
                     />
 
                     {
+                        (keyboard.isOpen || !isMobile) && editMode
+                            ? (
+                                <ToolBar />
+                            ) : null
+                    }
+
+                    {
                         editMode ? (
                             <TextInput
                                 ref={contentInputRef}
@@ -452,6 +566,7 @@ const Note = () => {
                                 onSelectionChange={(event) => {
                                     setSelection(event.nativeEvent.selection);
                                 }}
+                                onKeyPress={keyboardEvent}
                                 selection={selection}
                                 placeholder="Comienza a escribir..."
                                 placeholderTextColor={theme.colors.text.secondary}
@@ -486,153 +601,272 @@ const Note = () => {
                     </View>
                 </View>
             </KeyboardAvoidingView>
-
-            {
-                keyboard.isOpen
-                    ? (
-                        <ScrollView
-                            style={styles.toolBar}
-                            showsHorizontalScrollIndicator={false}
-                            keyboardShouldPersistTaps="always"
-                            horizontal
-                        >
-                            <View style={styles.toolBarContainer}>
-                                <Button
-                                    icon={Bold}
-                                    iconStrokeWidth={3}
-                                    variant="ghost"
-
-
-                                    onPress={() => insertMarkdown('**')}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Italic}
-                                    variant="ghost"
-
-
-                                    onPress={() => insertMarkdown('*')}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Strikethrough}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown('~~')}
-
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Heading1}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown('# ', "")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Heading2}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown('## ', "")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Heading3}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown('### ', "")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={List}
-                                    variant="ghost"
-                                    
-                                    onPress={() => insertMarkdown('- ', "")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={ListOrdered}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown('1. ', "")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Quote}
-                                    variant="ghost"
-
-                                    
-                                    onPress={() => insertMarkdown('> ', "")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Minus}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown("", "\n---")}
-
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Code}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown('`')}
-
-                                />
-
-                                <View style={styles.sep} />
-
-
-                                <Button
-                                    icon={FileBraces}
-                                    variant="ghost"
-                                    onPress={() => insertMarkdown("```\n", "\n```")}
-                                />
-
-                                <View style={styles.sep} />
-
-
-                                <Button
-                                    icon={Table}
-                                    variant="ghost"
-
-                                    onPress={() => insertMarkdown("", "|  |  |\n|--|--|\n|  |  |")}
-                                />
-
-                                <View style={styles.sep} />
-
-                                <Button
-                                    icon={Link}
-                                    variant="ghost"
-                                    onPress={() => insertMarkdown("[", "](Ingrese el link o URL)")}
-                                />
-                            </View>
-                        </ScrollView>
-                    ) : null
-            }
         </View>
     ) : null;
+
+    function ToolBar() {
+        const [ modalOpen, setModalOpen ] = useState(false);
+
+        const modalStyle = StyleSheet.create({
+            modal: {
+                justifyContent: "flex-start",
+                alignItems: "flex-start",
+                paddingVertical: theme.spacing.xl,
+                paddingHorizontal: theme.spacing.xl,
+            },
+
+            container: {
+                width: "100%",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                
+                justifyContent: "space-between",
+                marginTop: theme.spacing.sm,
+            },
+
+            row: {
+                width: "45%",
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "flex-start",
+                
+                paddingVertical: theme.spacing.xs,
+            }
+        })
+
+        return (
+            <View style={styles.toolBar}>
+                <ScrollView
+                    style={styles.toolBarScroll}
+                    showsHorizontalScrollIndicator={false}
+                    keyboardShouldPersistTaps="always"
+                    horizontal
+                >
+                    <View style={styles.toolBarContainer}>
+                        <Button
+                            icon={Bold}
+                            iconStrokeWidth={3}
+                            variant="ghost"
+
+
+                            onPress={() => insertMarkdown('**')}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Italic}
+                            variant="ghost"
+
+
+                            onPress={() => insertMarkdown('*')}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Strikethrough}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('~~')}
+
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Heading1}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('# ', "")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Heading2}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('## ', "")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Heading3}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('### ', "")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={List}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('- ', "")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={ListOrdered}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('1. ', "")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Quote}
+                            variant="ghost"
+
+
+                            onPress={() => insertMarkdown('> ', "")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Minus}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown("", "\n---")}
+
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Code}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown('`')}
+
+                        />
+
+                        <View style={styles.sep} />
+
+
+                        <Button
+                            icon={FileBraces}
+                            variant="ghost"
+                            onPress={() => insertMarkdown("```\n", "\n```")}
+                        />
+
+                        <View style={styles.sep} />
+
+
+                        <Button
+                            icon={Table}
+                            variant="ghost"
+
+                            onPress={() => insertMarkdown("", "|  |  |\n|--|--|\n|  |  |")}
+                        />
+
+                        <View style={styles.sep} />
+
+                        <Button
+                            icon={Link}
+                            variant="ghost"
+                            onPress={() => insertMarkdown("[", "](Ingrese el link o URL)")}
+                        />
+                    </View>
+                </ScrollView>
+
+                {
+                    !isMobile ? (
+                        <Button
+                            icon={Info}
+                            variant="ghost"
+                            style={styles.infoButton}
+                            iconColor={theme.colors.text.secondary}
+                            onPress={() => setModalOpen(true)}
+                        ></Button>
+                    ) : null
+                }
+
+                <Modal
+                    isOpen={modalOpen}
+                    setIsOpen={setModalOpen}
+                    title="Atajos de teclado"
+                    modalStyle={modalStyle.modal}
+                >
+                    <View style={modalStyle.container}>
+                        
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + B</Text>
+                                <Text style={{ width: "50%" }}>Negrita</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + 1</Text>
+                                <Text style={{ width: "50%" }}>Titulo 1</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + I</Text>
+                                <Text style={{ width: "50%" }}>Cursiva</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + 2</Text>
+                                <Text style={{ width: "50%" }}>Subtitulo 2</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + S</Text>
+                                <Text style={{ width: "50%" }}>Subrayado</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + 3</Text>
+                                <Text style={{ width: "50%" }}>Subtitulo 3</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + Q</Text>
+                                <Text style={{ width: "50%" }}>Cita</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + 7</Text>
+                                <Text style={{ width: "50%" }}>Lista desordenada</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + Shift + C</Text>
+                                <Text style={{ width: "50%" }}>Código en linea</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + 8</Text>
+                                <Text style={{ width: "50%" }}>Lista ordenada</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + Alt + C</Text>
+                                <Text style={{ width: "50%" }}>Bloque de código</Text>
+                        </View>
+
+                        <View style={[modalStyle.row]}>
+                                <Text font="bold">Ctrl + K</Text>
+                                <Text style={{ width: "50%" }}>Enlace</Text>
+                        </View>
+
+                        <View style={[modalStyle.row, { gap: 15, width: "90%" }]}>
+                                <Text font="bold">Ctrl + E</Text>
+                                <Text style={{ width: "75%" }}>Alternar modo edicion/visualización</Text>
+                        </View>
+                        
+                    </View>
+                </Modal>
+            </View>
+        )
+    }
 };
 
 export default Note;
