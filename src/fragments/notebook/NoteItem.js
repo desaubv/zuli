@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatDate, localDate } from 'services/dates';
+import { formatDate } from 'services/dates';
 import { useTheme } from 'theme/useTheme';
 import * as Haptics from 'expo-haptics';
 

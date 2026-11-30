@@ -38,15 +38,19 @@
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4",
     "react-native-webview": "14.0.1",
-    "react-native-wheel-color-picker": "^1.3.1"
+    "react-native-wheel-color-picker": "^1.3.1",
+    "react-native-worklets": "0.13.0"
   },
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
+
+    "doctor": "npx expo-doctor",
+
     "prebuild": "npx expo prebuild --platform android",
-    "build": "cd android; .\\gradlew assembleRelease"
+    "apk": "./gradlew assembleRelease"
   },
   "private": true
 }
