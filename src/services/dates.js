@@ -1,14 +1,19 @@
 
 const formatDate = (date) => {
-    const target = new Date(date);
+    const target = new Date(Number(date));
     const now = new Date();
 
     if (isNaN(target.getTime())) return "";
 
-    const diffMs = now.getTime() - target.getTime();
-    const diffSeconds = Math.floor(diffMs / 1000);
+    const diffMs = target.getTime() - now.getTime();
+    const absDiffMs = Math.abs(diffMs);
+
+    const diffSeconds = Math.floor(absDiffMs / 1000);
     const diffMinutes = Math.floor(diffSeconds / 60);
     const diffHours = Math.floor(diffMinutes / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    const isFuture = diffMs > 0;
 
     const time = target.toLocaleTimeString("es-MX", {
         hour: "2-digit",
@@ -16,24 +21,50 @@ const formatDate = (date) => {
         hour12: false,
     });
 
+    const relative = (value, singular, plural) => {
+        return `${value} ${value === 1 ? singular : plural}`;
+    };
+
     // Justo ahora
-    if (diffSeconds >= 0 && diffSeconds < 10) {
+    if (diffSeconds < 10) {
         return "Justo ahora";
     }
 
-    // Hace N segundos
-    if (diffSeconds >= 10 && diffSeconds < 60) {
-        return `Hace ${diffSeconds} segundos`;
+    // Segundos
+    if (diffSeconds < 60) {
+        return isFuture
+            ? `En ${relative(diffSeconds, "segundo", "segundos")}`
+            : `Hace ${relative(diffSeconds, "segundo", "segundos")}`;
     }
 
-    // Hace N minutos
-    if (diffMinutes >= 1 && diffMinutes < 60) {
-        return `Hace ${diffMinutes} ${diffMinutes === 1 ? "minuto" : "minutos"}`;
+    // Minutos
+    if (diffMinutes < 60) {
+        return isFuture
+            ? `En ${relative(diffMinutes, "minuto", "minutos")}`
+            : `Hace ${relative(diffMinutes, "minuto", "minutos")}`;
     }
 
-    // Hace N horas (hasta 6)
-    if (diffHours >= 1 && diffHours < 6) {
-        return `Hace ${diffHours} ${diffHours === 1 ? "hora" : "horas"}`;
+    // Horas y minutos (hasta 24 horas)
+    if (diffHours < 24) {
+        const remainingMinutes = diffMinutes % 60;
+
+        const hoursText = relative(
+            diffHours,
+            "hora",
+            "horas"
+        );
+
+        const minutesText = remainingMinutes > 0
+            ? relative(remainingMinutes, "minuto", "minutos")
+            : "";
+
+        const duration = minutesText
+            ? `${hoursText} y ${minutesText}`
+            : hoursText;
+
+        return isFuture
+            ? `En ${duration}`
+            : `Hace ${duration}`;
     }
 
     // Normalizar fechas para comparar únicamente el día
@@ -49,27 +80,32 @@ const formatDate = (date) => {
         now.getDate()
     );
 
-    const diffDays = Math.round(
+    const diffCalendarDays = Math.round(
         (targetDay - today) / (1000 * 60 * 60 * 24)
     );
 
     // Hoy
-    if (diffDays === 0) {
-        return `Hoy ${time}`;
+    if (diffCalendarDays === 0) {
+        return `Hoy, ${time}`;
     }
 
     // Ayer
-    if (diffDays === -1) {
-        return `Ayer ${time}`;
+    if (diffCalendarDays === -1) {
+        return `Ayer, ${time}`;
+    }
+
+    // Mañana
+    if (diffCalendarDays === 1) {
+        return `Mañana, ${time}`;
     }
 
     // Próximos 7 días
-    if (diffDays > 0 && diffDays <= 7) {
+    if (diffCalendarDays > 1 && diffCalendarDays <= 7) {
         const weekday = target.toLocaleDateString("es-MX", {
-            weekday: "short",
+            weekday: "long",
         });
 
-        return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${time}`;
+        return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${time}`;
     }
 
     // Mismo año
@@ -79,7 +115,7 @@ const formatDate = (date) => {
             month: "short",
         });
 
-        return `${dayMonth} ${time}`;
+        return `${dayMonth}, ${time}`;
     }
 
     // Otros años
@@ -89,7 +125,7 @@ const formatDate = (date) => {
         year: "numeric",
     });
 
-    return `${fullDate} ${time}`;
+    return `${fullDate}, ${time}`;
 };
 
 export {

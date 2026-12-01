@@ -10,7 +10,6 @@ import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import Text from "components/Text/Text";
 
-
 const ActionRow = ({
     children,
     href,

@@ -1,8 +1,6 @@
 import { getDatabase } from "database/database";
 
-const NoteRepository = new Object();
-
-NoteRepository.createEmptyNote = async (idNotebook) => {
+async function createEmptyNote (idNotebook) {
     const db = await getDatabase();
     const now = Date.now();
 
@@ -20,21 +18,21 @@ NoteRepository.createEmptyNote = async (idNotebook) => {
     return result;
 }
 
-NoteRepository.deleteNote = async (id) => {
+async function deleteNote (id) {
     const db = await getDatabase();
     const result = await db.runAsync(`DELETE FROM note WHERE id_note = ?`, [id]);
 
     return result;
 }
 
-NoteRepository.getNoteById = async (id) => {
+async function getNoteById (id) {
     const db = await getDatabase();
     const result = await db.getFirstAsync(`SELECT * FROM note WHERE id_note = ?`, [id]);
 
     return result;
 }
 
-NoteRepository.updateNoteById = async (id, title, content) => {
+async function updateNoteById (id, title, content) {
     const db = await getDatabase();
     const now = Date.now();
     const result = await db.runAsync(
@@ -46,5 +44,14 @@ NoteRepository.updateNoteById = async (id, title, content) => {
 
     return result;
 }
+
+const NoteRepository = {
+    createEmptyNote,
+    deleteNote,
+    getNoteById,
+    updateNoteById,
+};
+
+
 
 export default NoteRepository;

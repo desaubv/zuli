@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 
-const ComponentName = () => {
+const Task = () => {
     return (
         <View>
             <Text>Hello, World!</Text>
@@ -9,4 +9,4 @@ const ComponentName = () => {
     );
 };
 
-export default ComponentName;
+export default Task;

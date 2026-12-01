@@ -29,6 +29,56 @@ export async function initializeDatabase() {
             ON UPDATE CASCADE ON DELETE CASCADE
         );
 
+        CREATE TABLE IF NOT EXISTS "task" (
+            "id_task" INTEGER NOT NULL,
+            "content" TEXT NOT NULL,
+            "done" BOOLEAN NOT NULL DEFAULT 0,
+            "due_date" DATETIME,
+            "created_at" DATETIME,
+            "updated_at" DATETIME,
+            PRIMARY KEY("id_task")
+        );
+
+        CREATE TABLE IF NOT EXISTS "recurring_date" (
+            "id_recurring_date" INTEGER NOT NULL,
+            -- once, daily, weekly, weekdays, monthly, custom
+            "type" TEXT NOT NULL,
+            -- Cada cuantos se va a ejecutar, por ejemplo, si es daily, y este valor es 1, se repetirá uno si, uno no:
+            -- 
+            -- Si, no, si, no, ...
+            "each" INTEGER DEFAULT 0,
+            "start_date" DATE NOT NULL,
+            -- Fecha en la que terminará la recurencia [OPCIONAL]
+            "end_date" DATE,
+            -- Parar a las n repeticiones
+            "stop_at" INTEGER,
+            "value" TEXT,
+            PRIMARY KEY("id_recurring_date")
+        );
+
+        CREATE TABLE IF NOT EXISTS "recurring_date_time" (
+            "id_recurring_date_time" INTEGER NOT NULL,
+            "id_recurring_date" INTEGER NOT NULL,
+            "time" TIME,
+            PRIMARY KEY("id_recurring_date_time"),
+            FOREIGN KEY ("id_recurring_date") REFERENCES "recurring_date"("id_recurring_date")
+            ON UPDATE NO ACTION ON DELETE NO ACTION
+        );
+
+        CREATE TABLE IF NOT EXISTS "recurring_date_weekday" (
+            "id_recurring_date_weekday" INTEGER NOT NULL,
+            "recurring_date" INTEGER,
+            -- Dia de la semana:
+            -- 0 - Lunes
+            -- 1 - Martes
+            -- 2 - Miércoles
+            -- . . .
+            -- 6 - Domingo
+            "day" INTEGER,
+            PRIMARY KEY("id_recurring_date_weekday"),
+            FOREIGN KEY ("recurring_date") REFERENCES "recurring_date"("id_recurring_date")
+            ON UPDATE NO ACTION ON DELETE NO ACTION
+        );
 
     `);
 }

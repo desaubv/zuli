@@ -28,7 +28,8 @@
       "expo-notifications",
       "expo-font",
       "expo-sqlite",
-      "expo-asset"
+      "expo-asset",
+      "@react-native-community/datetimepicker"
     ],
     "extra": {
       "router": {

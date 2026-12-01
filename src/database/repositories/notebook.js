@@ -1,8 +1,7 @@
 import { getDatabase } from "database/database";
 
-const NotebookRepository = new Object();
 
-NotebookRepository.insertNotebook = async (title, color, icon) => {
+async function insertNotebook(title, color, icon) {
     const db = await getDatabase();
     const now = Date.now();
     const result = await db.runAsync(
@@ -14,8 +13,9 @@ NotebookRepository.insertNotebook = async (title, color, icon) => {
     return result;
 }
 
-NotebookRepository.getNotebooks = async () => {
+async function getNotebooks() {
     const db = await getDatabase();
+    
     const result = await db.getAllAsync(`
         SELECT
             notebook.*,
@@ -38,14 +38,14 @@ NotebookRepository.getNotebooks = async () => {
     return result;
 }
 
-NotebookRepository.deleteNotebook = async (id) => {
+async function deleteNotebook(id) {
     const db = await getDatabase();
     const result = await db.runAsync(`DELETE FROM notebook WHERE id_notebook = ?`, [id]);
 
     return result;
 }
 
-NotebookRepository.updateNotebook = async (id, title, color, icon) => {
+async function updateNotebook(id, title, color, icon) {
     const db = await getDatabase();
 
     const now = Date.now();
@@ -58,4 +58,12 @@ NotebookRepository.updateNotebook = async (id, title, color, icon) => {
 
     return result;
 }
+
+const NotebookRepository = {
+    insertNotebook,
+    getNotebooks,
+    deleteNotebook,
+    updateNotebook,
+};
+
 export default NotebookRepository;
