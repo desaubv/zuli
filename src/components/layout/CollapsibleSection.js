@@ -73,6 +73,7 @@ const CollapsibleSection = ({
             >
                 <View style={styles.title}>
                     <DynamicIcon
+                        strokeWidth={2.5}
                         name={icon}
                         size={24}
                         color={color ? color : theme.colors.primary}

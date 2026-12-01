@@ -11,7 +11,7 @@ import Title from "components/Text/Title";
 import Button from "components/ui/Button";
 import NotebookRepository from "database/repositories/notebook";
 import NotebookListItem from "fragments/notebook/NotebookListItem";
-import { BookUser, Plus } from "lucide-react-native";
+import { BookPlus, BookUser } from "lucide-react-native";
 import { useState } from "react";
 import { View, StyleSheet, useWindowDimensions, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -112,7 +112,7 @@ export default function NotesScreen() {
 
             <Button
                 style={styles.floatingButton}
-                icon={Plus}
+                icon={BookPlus}
                 iconSize={25}
                 radius="full"
                 onPress={() => setNewModalOpened(true)}
@@ -142,6 +142,7 @@ const NewNoteForm = ({ modalOpened, setModalOpened, onSuccess }) => {
             const result = await NotebookRepository.insertNotebook(title, color, icon);
             setModalOpened(false);
             onSuccess();
+            form.reset();
         } catch (err) {
             console.error(err);
             alert("Ocurrio un error", err);
