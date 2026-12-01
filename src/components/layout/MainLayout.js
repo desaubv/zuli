@@ -15,7 +15,7 @@ import { useTheme } from "theme/useTheme";
 
 const MainLayout = () => {
     const { theme } = useTheme();
-    
+
     return (
         <AppLayout
             navigation={
@@ -37,7 +37,6 @@ const MainLayout = () => {
                         label="Tareas"
                         href="/tasks"
                         icon={CircleCheck}
-                        disabled
                     />
 
                     <NavigationItem
@@ -65,6 +64,7 @@ const MainLayout = () => {
         >
             <Stack
                 screenOptions={{
+                    animation: "fade", // None
                     headerShown: false,
                     contentStyle: {
                         backgroundColor: theme.colors.background

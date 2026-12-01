@@ -1,0 +1,118 @@
+import Subtitle from "components/Text/Subtitle";
+import Text from "components/Text/Text";
+import DynamicIcon from "components/ui/DynamicIcon";
+import { ChevronDown, ChevronUp } from "lucide-react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { isEmpty } from "services/utilities";
+import { useTheme } from "theme/useTheme";
+
+const CollapsibleSection = ({
+    title,
+    color,
+    icon,
+    numOfElements,
+    noElementsText = "Sin elementos",
+    defaultExpanded = true,
+    onLongPress,
+    children,
+}) => {
+    const { theme } = useTheme();
+    const [expanded, setExpanded] = useState(defaultExpanded);
+
+    const styles = StyleSheet.create({
+        container: {
+            width: '100%',
+            paddingBottom: theme.spacing.md
+        },
+
+        items: {
+            width: '100%',
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            justifyContent: 'flex-start',
+            columnGap: '1%',
+            rowGap: theme.spacing.sm,
+        },
+
+        body: {
+            width: '100%',
+            gap: theme.spacing.xs,
+            marginBottom: theme.spacing.sm
+        },
+
+        title: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: theme.spacing.sm,
+        },
+
+        line: {
+            width: '100%',
+            height: 3,
+            backgroundColor: color ? color : theme.colors.primary,
+        },
+        icon: {
+            marginLeft: 'auto'
+        },
+
+        auxText: {
+            textAlign: "center",
+            paddingHorizontal: theme.spacing.md,
+            fontFamily: theme.text.fonts.regular
+        },
+    });
+
+    return (
+        <View style={styles.container}>
+
+            <Pressable
+                style={styles.body}
+                onPress={() => setExpanded(!expanded)}
+                onLongPress={onLongPress}
+            >
+                <View style={styles.title}>
+                    <DynamicIcon
+                        name={icon}
+                        size={24}
+                        color={color ? color : theme.colors.primary}
+                    />
+                    <Subtitle>{title} 
+                        {
+                        numOfElements === undefined || numOfElements === null || numOfElements === false
+                            ? null
+                            : (` (${numOfElements})` || " (0)")
+                    }</Subtitle>
+                    
+
+                    {
+                        expanded
+                            ? <ChevronUp style={styles.icon} />
+                            : <ChevronDown style={styles.icon} />
+                    }
+                </View>
+
+                <View style={styles.line} />
+
+            </Pressable>
+
+            {
+                expanded ? (
+                    <View style={styles.items}>
+                        {children}
+
+                        {isEmpty(children) && (
+                            <Text style={styles.auxText}>
+                                {noElementsText}
+                            </Text>
+                        )}
+
+                    </View>
+                ) : null
+            }
+        </View>
+
+    );
+};
+
+export default CollapsibleSection;
