@@ -20,14 +20,27 @@ CREATE TABLE IF NOT EXISTS "note" (
 	ON UPDATE CASCADE ON DELETE CASCADE
 );
 
+CREATE TABLE IF NOT EXISTS "task_group" (
+	"id_task_group" INTEGER NOT NULL,
+	"name" TEXT NOT NULL,
+	"icon" TEXT,
+	"color" TEXT NOT NULL,
+	"created_at" DATETIME,
+	"updated_at" DATETIME,
+	PRIMARY KEY("id_task_group")
+);
+
 CREATE TABLE IF NOT EXISTS "task" (
 	"id_task" INTEGER NOT NULL,
+	"id_task_group" INTEGER NOT NULL,
 	"content" TEXT NOT NULL,
 	"done" BOOLEAN NOT NULL DEFAULT 0,
 	"due_date" DATETIME,
 	"created_at" DATETIME,
 	"updated_at" DATETIME,
-	PRIMARY KEY("id_task")
+	PRIMARY KEY("id_task"),
+	FOREIGN KEY ("id_task_group") REFERENCES "task_group"("id_task_group")
+	ON UPDATE NO ACTION ON DELETE NO ACTION
 );
 
 CREATE TABLE IF NOT EXISTS "recurring_date" (
@@ -69,4 +82,9 @@ CREATE TABLE IF NOT EXISTS "recurring_date_weekday" (
 	PRIMARY KEY("id_recurring_date_weekday"),
 	FOREIGN KEY ("recurring_date") REFERENCES "recurring_date"("id_recurring_date")
 	ON UPDATE NO ACTION ON DELETE NO ACTION
+);
+
+CREATE TABLE IF NOT EXISTS "notification" (
+	"id_notification" INTEGER NOT NULL,
+	PRIMARY KEY("id_notification")
 );

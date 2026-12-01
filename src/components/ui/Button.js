@@ -1,5 +1,6 @@
 
 import React from "react";
+
 import {
     TouchableOpacity,
     View,
@@ -19,8 +20,8 @@ const Button = ({
     onPressIn,
 
     variant = "primary",
-    fontSize="default",
-    font="default",
+    fontSize = "default",
+    font = "default",
 
     iconLeft,
     iconRight,
@@ -31,7 +32,11 @@ const Button = ({
     iconStrokeWidth = 2,
     iconColor,
 
-    numberOfLines=1,
+    // Personalización de colores
+    backgroundColor,
+    contentColor,
+
+    numberOfLines = 1,
 
     disabled = false,
     radius = "sm",
@@ -45,9 +50,7 @@ const Button = ({
     const router = useRouter();
 
     const handlePress = async () => {
-        if (disabled) {
-            return;
-        }
+        if (disabled) return;
 
         if (href) {
             if (
@@ -62,28 +65,41 @@ const Button = ({
             return;
         }
 
-        if (onPress) {
-            onPress();
-        }
+        onPress?.();
     };
 
     const isIconOnly = icon && !children;
 
     const isPrimary = variant === "primary";
     const isSecondary = variant === "secondary";
-    const isCustom = variant === "custom";
     const isGhost = variant === "ghost";
+    const isCustom = variant === "custom";
 
-    const colorIcon = iconColor ?? (
-        isPrimary
-            ? theme.colors.text.button
-            : theme.colors.primary
-    );
+    // Colores
+    const finalBackground = isPrimary
+        ? backgroundColor ?? theme.colors.primary
+        : "transparent";
+
+    const finalContent = isPrimary
+        ? contentColor ?? theme.colors.text.button
+        : isSecondary
+            ? backgroundColor ?? theme.colors.primary
+            : isGhost
+                ? contentColor ?? theme.colors.primary
+                : contentColor ?? theme.colors.primary;
+
+    const finalBorder = isPrimary
+        ? finalBackground
+        : isSecondary
+            ? backgroundColor ?? theme.colors.primary
+            : isCustom
+                ? backgroundColor ?? "transparent"
+                : "transparent";
+
+    const colorIcon = iconColor ?? finalContent;
 
     const renderIcon = (IconComponent) => {
-        if (!IconComponent) {
-            return null;
-        }
+        if (!IconComponent) return null;
 
         return (
             <IconComponent
@@ -95,6 +111,7 @@ const Button = ({
     };
 
     const styles = StyleSheet.create({
+
         button: {
             minHeight: 48,
 
@@ -104,25 +121,21 @@ const Button = ({
 
             paddingVertical: theme.spacing.sm,
 
-            borderRadius: theme.radius[radius] ?? theme.radius.sm,
+            borderRadius:
+                theme.radius[radius] ?? theme.radius.sm,
 
             flexDirection: iconTop ? "column" : "row",
 
             alignItems: "center",
             justifyContent: "center",
 
-            backgroundColor:
-                isPrimary
-                    ? theme.colors.primary
-                    : "transparent",
+            backgroundColor: finalBackground,
 
-            outlineWidth:
-                isGhost
-                    ? theme.thicknesses.none
-                    : theme.thicknesses.sm,
+            borderWidth: isGhost
+                ? 0
+                : theme.thicknesses.sm,
 
-            outlineColor: theme.colors.primary,
-            outlineStyle: "solid",
+            borderColor: finalBorder,
 
             opacity: disabled ? 0.5 : 1
         },
@@ -133,25 +146,28 @@ const Button = ({
         },
 
         iconLeft: {
-            marginRight: theme.spacing.sm,
+            marginRight: theme.spacing.sm
         },
 
         iconRight: {
-            marginLeft: theme.spacing.sm,
+            marginLeft: theme.spacing.sm
         },
 
         iconTop: {
             alignItems: "center",
             justifyContent: "center",
-            marginBottom: children ? theme.spacing.xs : 0,
+            marginBottom: children
+                ? theme.spacing.xs
+                : 0
         },
 
         text: {
-            color: colorIcon,
-            fontSize: 
-                fontSize == "default" 
-                    ? theme.text.baseSize 
-                    : fontSize,
+            color: finalContent,
+
+            fontSize:
+                fontSize === "default"
+                    ? theme.text.baseSize
+                    : fontSize
         }
     });
 
@@ -161,7 +177,11 @@ const Button = ({
             onPressIn={onPressIn}
             disabled={disabled}
             activeOpacity={0.7}
-            style={[styles.button, customStyle, style]}
+            style={[
+                styles.button,
+                customStyle,
+                style
+            ]}
         >
 
             {isIconOnly ? (
@@ -193,7 +213,10 @@ const Button = ({
                     {children && (
                         <Text
                             font={font}
-                            style={[styles.text, textStyle]}
+                            style={[
+                                styles.text,
+                                textStyle
+                            ]}
                             numberOfLines={numberOfLines}
                         >
                             {children}

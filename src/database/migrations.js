@@ -2,10 +2,11 @@
 import { getDatabase } from "./database";
 import * as SQLite from "expo-sqlite";
 
-
 export async function initializeDatabase() {
     const db = await getDatabase();
+    const dropTables = false;
 
+    dropTables ? await deleteAllTables(db) : null;
     await db.execAsync(`
         CREATE TABLE IF NOT EXISTS "notebook" (
             "id_notebook" INTEGER NOT NULL,
@@ -29,14 +30,27 @@ export async function initializeDatabase() {
             ON UPDATE CASCADE ON DELETE CASCADE
         );
 
+        CREATE TABLE IF NOT EXISTS "task_group" (
+            "id_task_group" INTEGER NOT NULL,
+            "name" TEXT NOT NULL,
+            "icon" TEXT,
+            "color" TEXT NOT NULL,
+            "created_at" DATETIME,
+            "updated_at" DATETIME,
+            PRIMARY KEY("id_task_group")
+        );
+
         CREATE TABLE IF NOT EXISTS "task" (
             "id_task" INTEGER NOT NULL,
+            "id_task_group" INTEGER NOT NULL,
             "content" TEXT NOT NULL,
             "done" BOOLEAN NOT NULL DEFAULT 0,
             "due_date" DATETIME,
             "created_at" DATETIME,
             "updated_at" DATETIME,
-            PRIMARY KEY("id_task")
+            PRIMARY KEY("id_task"),
+            FOREIGN KEY ("id_task_group") REFERENCES "task_group"("id_task_group")
+            ON UPDATE NO ACTION ON DELETE NO ACTION
         );
 
         CREATE TABLE IF NOT EXISTS "recurring_date" (
@@ -80,5 +94,23 @@ export async function initializeDatabase() {
             ON UPDATE NO ACTION ON DELETE NO ACTION
         );
 
+        CREATE TABLE IF NOT EXISTS "notification" (
+            "id_notification" INTEGER NOT NULL,
+            PRIMARY KEY("id_notification")
+        );
+
     `);
 }
+
+const deleteAllTables = async (db) => {
+    const tables = await db.getAllAsync(`
+        SELECT name
+        FROM sqlite_master
+        WHERE type = 'table'
+        AND name NOT LIKE 'sqlite_%';
+    `);
+
+    for (const table of tables) {
+        await db.execAsync(`DROP TABLE IF EXISTS "${table.name}";`);
+    }
+};

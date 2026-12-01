@@ -18,7 +18,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from 'expo-haptics';
 import { useTheme } from "theme/useTheme";
 
-
 export default function NotesScreen() {
     const { theme } = useTheme();
     const { width, height } = useWindowDimensions();
@@ -103,7 +102,12 @@ export default function NotesScreen() {
                     {notebooks.length === 0 && (
                         <Text style={styles.auxText}>
                             En este momento no tienes ningún cuaderno,
-                            crea uno en el botón de +.
+                            crea uno en el botón de
+                            <BookPlus
+                                size={theme.text.baseSize + 2}
+                                style={{ marginLeft: 5 }}
+                            />
+                            .
                         </Text>
                     )}
 

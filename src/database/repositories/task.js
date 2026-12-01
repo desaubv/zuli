@@ -1,19 +1,20 @@
 import { getDatabase } from "database/database";
 
-async function createTask(content, dueDate = null) {
+async function createTask(idGroup, content, dueDate = null) {
     const db = await getDatabase();
     const now = Date.now();
 
     const result = await db.runAsync(`
         INSERT INTO task (
+            id_task_group,
             content,
             due_date,
             done,
             created_at,
             updated_at
         )
-        VALUES (?, ?, 0, ?, ?);
-    `, [content, dueDate, now, now]);
+        VALUES (?, ?, ?, 0, ?, ?);
+    `, [idGroup, content, dueDate, now, now]);
 
     return result;
 }

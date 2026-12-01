@@ -17,6 +17,7 @@ import TaskRepository from "database/repositories/task";
 
 const TaskItem = ({
     task,
+    color,
     iconSize = 20,
     onSuccess
 }) => {
@@ -31,8 +32,9 @@ const TaskItem = ({
     const { theme } = useTheme();
     const router = useRouter();
 
+    const customColor = color ?? theme.colors.background;
     const isMobile = width < 768;
-
+    const now = Date.now();
 
     const handlePress = async () => {
         const result = await TaskRepository.updateProgressTask(id_task, !done);
@@ -45,15 +47,17 @@ const TaskItem = ({
             paddingVertical: theme.spacing.lg,
             paddingHorizontal: theme.spacing.md,
 
+            backgroundColor: theme.colors.background,
+
             flexDirection: "row",
             alignItems: "center",
             gap: theme.spacing.md,
 
             borderRadius: theme.radius.md,
-            borderColor: theme.colors.border,
+            borderColor: customColor + "A5",
             borderWidth: 2,
 
-            // opacity: disabled ? 0.5 : 1,
+            opacity: done ? 0.5 : 1,
         },
 
         circle: {
@@ -69,16 +73,16 @@ const TaskItem = ({
         },
 
         title: {
-            color: theme.colors.primary,
+            color: customColor,
             fontSize: theme.text.baseSize,
         },
 
         titleDone: {
             textDecorationLine: "line-through",
-            textDecorationColor: theme.colors.primary,
+            textDecorationColor: customColor,
             textDecorationStyle: "solid",
 
-            color: theme.colors.primary + "8b",
+            color: customColor + "8b",
             fontSize: theme.text.baseSize,
 
         },
@@ -87,6 +91,7 @@ const TaskItem = ({
             textAlign: "end",
             fontSize: theme.text.smallSize,
             width: "100%",
+            color: now > task.due_date ? "red" : undefined,
 
             position: "absolute",
             // marginTop: theme.text.smallSize + theme.spacing.xl,
@@ -106,13 +111,13 @@ const TaskItem = ({
                         <CircleCheckBig
                             size={iconSize}
                             strokeWidth={2.5}
-                            color={theme.colors.primary}
+                            color={customColor}
                         />
                     ) : (
                         <Circle
                             size={iconSize}
                             strokeWidth={2.5}
-                            color={theme.colors.primary}
+                            color={customColor}
                         />
                     )
                 }
