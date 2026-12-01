@@ -218,7 +218,10 @@ const EditNotebookModal = ({ notebook, modalOpened, onSuccess, onClose }) => {
     if (!notebook) return null;
 
     useState(() => {
-        Haptics.impactAsync(Haptics.NotificationFeedbackType.Warning);
+        Haptics.notificationAsync(
+            Haptics.NotificationFeedbackType.Warning
+        )
+
     }, []);
 
     const { theme } = useTheme();

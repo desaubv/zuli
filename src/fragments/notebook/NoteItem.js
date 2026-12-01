@@ -21,17 +21,19 @@ const NoteItem = ({ note, getNotebooks }) => {
 
     useEffect(() => {
         if (confirm) {
-            Haptics.impactAsync(Haptics.NotificationFeedbackType.Warning);
+            Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Warning
+            )
         }
     }, [confirm]);
 
     const handleRedirect = () => {
         router.push({
-                pathname: "/notebooks/"+note.id_note,
-                params: {
-                    edit: false
-                }
-            });
+            pathname: "/notebooks/" + note.id_note,
+            params: {
+                edit: false
+            }
+        });
     }
 
     const handleDelete = async () => {
@@ -55,8 +57,19 @@ const NoteItem = ({ note, getNotebooks }) => {
             borderWidth: 1,
         },
 
+        content: {
+            flex: 1,
+            flexShrink: 1,
+            minHeight: 0,
+
+            overflow: 'hidden',
+                display: '-webkit-box',
+                WebkitBoxOrient: 'vertical',
+                WebkitLineClamp: 3,
+        },
+
         footer: {
-            justifyContent: 'flex-end',
+            flexShrink: 0,
             marginTop: "auto",
             marginBottom: theme.spacing.sm,
         },
@@ -79,9 +92,10 @@ const NoteItem = ({ note, getNotebooks }) => {
                     bottom={theme.spacing.sm}
                     top={theme.spacing.xs}
                 />
+
                 <Text
                     variant="secondary"
-                    numberOfLines={3}
+                    style={styles.content}
                 >
                     {note.content || "Nota vacía"}
                 </Text>

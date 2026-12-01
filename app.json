@@ -3,9 +3,8 @@
     "name": "Zuli",
     "slug": "zuli",
     "scheme": "zuli",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
-    "icon": "./assets/zuli_512.png",
     "userInterfaceStyle": "light",
     "backgroundColor": "#ffffff",
     "ios": {

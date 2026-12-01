@@ -1,11 +1,8 @@
-
-import AppContainer from 'components/layout/AppContainer';
-import Header from 'components/navigation/Header';
 import Text from 'components/Text/Text';
 import Button from 'components/ui/Button';
 import NoteRepository from 'database/repositories/note';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Bold, ChevronLeft, Code, Eye, FileBraces, Heading1, Heading2, Heading3, Info, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
+import { Bold, BookOpen, ChevronLeft, Code, Eye, FileBraces, Heading1, Heading2, Heading3, Info, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
 import React, { useEffect, useState, useRef } from 'react';
 import Markdown from 'react-native-markdown-display';
 import {
@@ -525,7 +522,6 @@ const Note = () => {
                                     }
                                     placeholder="Sin título"
                                     placeholderTextColor={theme.colors.text.secondary}
-                                    multiline
                                     maxLength={150}
                                 />
                             ) : (
@@ -534,7 +530,7 @@ const Note = () => {
                         }
                         <Button
                             style={{ margin: 0 }}
-                            icon={editMode ? Eye : Pencil}
+                            icon={editMode ? BookOpen : Pencil}
                             variant="ghost"
                             iconSize={25}
                             onPress={handleEdit}
