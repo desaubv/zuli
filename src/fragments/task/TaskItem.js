@@ -6,6 +6,8 @@ import {
     StyleSheet,
     useWindowDimensions
 } from "react-native";
+import * as Haptics from 'expo-haptics';
+
 
 import { useTheme } from "theme/useTheme";
 import { useRouter } from "expo-router";
@@ -14,6 +16,7 @@ import Text from "components/Text/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatDate } from "services/dates";
 import TaskRepository from "database/repositories/task";
+import ModalConfirm from "components/modal/ModalConfirm";
 
 const TaskItem = ({
     task,
@@ -27,14 +30,23 @@ const TaskItem = ({
         done,
         due_date
     } = task;
+
     const { width, height } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const { theme } = useTheme();
     const router = useRouter();
 
+    const [confirm, setConfirm] = useState(false);
+
     const customColor = color ?? theme.colors.background;
     const isMobile = width < 768;
     const now = Date.now();
+
+    const handleDelete = async () => {
+        const result = await TaskRepository.deleteTask(id_task);
+        setConfirm(false);
+        onSuccess();
+    }
 
     const handlePress = async () => {
         const result = await TaskRepository.updateProgressTask(id_task, !done);
@@ -91,7 +103,7 @@ const TaskItem = ({
             textAlign: "end",
             fontSize: theme.text.smallSize,
             width: "100%",
-            color: now > task.due_date ? "red" : undefined,
+            color: now > task.due_date && !done ? "red" : undefined,
 
             position: "absolute",
             // marginTop: theme.text.smallSize + theme.spacing.xl,
@@ -100,41 +112,58 @@ const TaskItem = ({
     });
 
     return (
-        <TouchableOpacity
-            onPress={handlePress}
-            activeOpacity={0.7}
-            style={styles.button}
-        >
-            <View style={styles.circle}>
-                {
-                    done ? (
-                        <CircleCheckBig
-                            size={iconSize}
-                            strokeWidth={2.5}
-                            color={customColor}
-                        />
-                    ) : (
-                        <Circle
-                            size={iconSize}
-                            strokeWidth={2.5}
-                            color={customColor}
-                        />
-                    )
-                }
-            </View>
+        <>
+            <TouchableOpacity
+                onPress={handlePress}
+                activeOpacity={0.7}
+                style={styles.button}
+                onLongPress={() => {
+                    Haptics.notificationAsync(
+                        Haptics.NotificationFeedbackType.Warning
+                    );
+                    setConfirm(true);
+                }}
+            >
+                <View style={styles.circle}>
+                    {
+                        done ? (
+                            <CircleCheckBig
+                                size={iconSize}
+                                strokeWidth={2.5}
+                                color={customColor}
+                            />
+                        ) : (
+                            <Circle
+                                size={iconSize}
+                                strokeWidth={2.5}
+                                color={customColor}
+                            />
+                        )
+                    }
+                </View>
 
-            <View style={styles.body}>
-                <Text style={done ? styles.titleDone : styles.title}>
-                    {content}
-                </Text>
-
-                {due_date ? (
-                    <Text variant="secondary" style={styles.dueDate}>
-                        {formatDate(due_date)}
+                <View style={styles.body}>
+                    <Text style={done ? styles.titleDone : styles.title}>
+                        {content}
                     </Text>
-                ) : null}
-            </View>
-        </TouchableOpacity>
+
+                    {due_date ? (
+                        <Text variant="secondary" style={styles.dueDate}>
+                            {formatDate(due_date)}
+                        </Text>
+                    ) : null}
+                </View>
+            </TouchableOpacity>
+            <ModalConfirm
+                title="¿Eliminar tarea?"
+                content={`Estás a punto de eliminar la tarea. Esta acción es irreversible. ¿Deseas continuar?`}
+                isOpen={confirm}
+                setIsOpen={setConfirm}
+                onConfirm={handleDelete}
+            />
+        </>
+
+
     );
 };
 

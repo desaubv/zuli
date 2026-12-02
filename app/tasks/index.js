@@ -291,16 +291,6 @@ const NewTaskGroupForm = ({ modalOpened, setModalOpened, onSuccess }) => {
                     style={styles.input}
                 />
 
-                {/* <DateTimeInput
-                    label="Fecha de vencimiento (opcional)"
-                    name="due_date"
-                    placeholder="Selecciona cuándo vence"
-                    iconLeft={Clock}
-                    mode="datetime"
-
-                    style={styles.input}
-                /> */}
-
                 <Button
                     style={{ marginTop: theme.spacing.lg }}
                     onPress={form.submit}
@@ -437,7 +427,12 @@ const EditTaskGroupForm = ({
                 <Button
                     variant="secondary"
                     style={{ marginTop: theme.spacing.sm }}
-                    onPress={() => setConfirm(true)}
+                    onPress={() => {
+                        Haptics.notificationAsync(
+                            Haptics.NotificationFeedbackType.Warning
+                        )
+                        setConfirm(true);
+                    }}
                 >
                     Eliminar grupo
                 </Button>

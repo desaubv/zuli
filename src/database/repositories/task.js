@@ -70,9 +70,9 @@ async function updateProgressTask(id, done) {
     return result;
 }
 
-async function deleteNote(id) {
+async function deleteTask(id) {
     const db = await getDatabase();
-    const result = await db.runAsync(`DELETE FROM note WHERE id_note = ?`, [id]);
+    const result = await db.runAsync(`DELETE FROM task WHERE id_task = ?`, [id]);
 
     return result;
 }
@@ -105,6 +105,8 @@ const TaskRepository = {
     getCompletedTasks,
 
     updateProgressTask,
+
+    deleteTask,
 };
 
 export default TaskRepository;
