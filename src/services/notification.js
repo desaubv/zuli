@@ -149,7 +149,7 @@ class NotificationService {
         this.saveWebNotification(notification);
         this.startWebTimer(notification);
 
-        return notification.id;
+        return notification;
     }
 
     static async scheduleDaily(title, body, hour, minute) {
@@ -192,7 +192,7 @@ class NotificationService {
         this.saveWebNotification(notification);
         this.startWebTimer(notification);
 
-        return notification.id;
+        return notification;
     }
 
     // =========================

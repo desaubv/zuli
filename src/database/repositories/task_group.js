@@ -48,23 +48,23 @@ async function getTaskGroups() {
     return result;
 }
 
-async function updateProgressTask(id, done) {
+async function updateTaskGroup(id, name, color, icon) {
     const db = await getDatabase();
     const now = Date.now();
 
     const result = await db.runAsync(
-        `UPDATE task
-        SET done = ?,  updated_at = ?
-        WHERE id_task = ?`,
-        [done, now, id]
+        `UPDATE task_group
+        SET name = ?, color = ?, icon = ?, updated_at = ?
+        WHERE id_task_group = ?`,
+        [name, color, icon, now, id]
     );
 
     return result;
 }
 
-async function deleteNote(id) {
+async function deleteTaskGroup(id) {
     const db = await getDatabase();
-    const result = await db.runAsync(`DELETE FROM note WHERE id_note = ?`, [id]);
+    const result = await db.runAsync(`DELETE FROM task_group WHERE id_task_group = ?`, [id]);
 
     return result;
 }
@@ -93,6 +93,10 @@ const TaskGroupRepository = {
     createTaskGroup,
 
     getTaskGroups,
+
+    updateTaskGroup,
+
+    deleteTaskGroup,
 };
 
 export default TaskGroupRepository;

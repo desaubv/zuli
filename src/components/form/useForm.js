@@ -5,7 +5,7 @@ export default function useForm({
     initialValues = {},
     onSubmit,
 } = {}) {
-    const [values, setValues] = useState(initialValues);
+    const [values, setValuesState] = useState(initialValues);
     const [errors, setErrors] = useState({});
     const [submitted, setSubmitted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -16,13 +16,26 @@ export default function useForm({
 
     onSubmitRef.current = onSubmit;
 
+    // Actualizar varios valores sin perder los existentes.
+    const setValues = useCallback((newValues) => {
+        const nextValues = {
+            ...valuesRef.current,
+            ...newValues,
+        };
+
+        valuesRef.current = nextValues;
+        setValuesState(nextValues);
+    }, []);
+
+    // Actualizar un solo campo.
     const setValue = useCallback((name, value) => {
-        valuesRef.current = {
+        const nextValues = {
             ...valuesRef.current,
             [name]: value,
         };
 
-        setValues(valuesRef.current);
+        valuesRef.current = nextValues;
+        setValuesState(nextValues);
 
         if (submitted) {
             const validator = validators.current.get(name);
@@ -48,7 +61,6 @@ export default function useForm({
         validators.current.set(name, validate);
 
         return () => {
-            // No eliminar una regla que haya sido reemplazada.
             if (validators.current.get(name) === validate) {
                 validators.current.delete(name);
             }
@@ -67,6 +79,7 @@ export default function useForm({
         }
 
         setErrors(nextErrors);
+
         return Object.keys(nextErrors).length === 0;
     }, []);
 
@@ -92,7 +105,8 @@ export default function useForm({
 
     const reset = useCallback((nextValues = initialValues) => {
         valuesRef.current = { ...nextValues };
-        setValues(valuesRef.current);
+        setValuesState(valuesRef.current);
+
         setErrors({});
         setSubmitted(false);
         setIsSubmitting(false);

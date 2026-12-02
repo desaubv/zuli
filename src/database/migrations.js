@@ -4,7 +4,7 @@ import * as SQLite from "expo-sqlite";
 
 export async function initializeDatabase() {
     const db = await getDatabase();
-    const dropTables = false;
+    const dropTables = 0;
 
     dropTables ? await deleteAllTables(db) : null;
     await db.execAsync(`

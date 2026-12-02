@@ -14,11 +14,15 @@ import TaskRepository from 'database/repositories/task';
 import TaskGroupRepository from 'database/repositories/task_group';
 import TaskItem from 'fragments/task/TaskItem';
 import { Boxes, CircleFadingPlus, Clock, PackagePlus, Pencil, SquareText } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, useWindowDimensions, StyleSheet, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isLightColor } from 'services/color';
+import NotificationService from 'services/notification';
+import { isEmpty } from 'services/utilities';
 import { useTheme } from 'theme/useTheme';
+import * as Haptics from 'expo-haptics';
+import ModalConfirm from 'components/modal/ModalConfirm';
 
 const TaskScreen = () => {
     const { width, height } = useWindowDimensions();
@@ -31,9 +35,14 @@ const TaskScreen = () => {
     const [selectedTaskGroup, setSelectedTaskGroup] = useState(null);
     const [newGroupModalOpened, setNewGroupModalOpened] = useState(false);
     const [editGroupModalOpened, setEditGroupModalOpened] = useState(false);
+    const [newTaskModalOpened, setNewTaskModalOpened] = useState(false);
+
 
     const getTasks = async () => {
         setSelectedTaskGroup(null);
+        setEditGroupModalOpened(false);
+        setNewTaskModalOpened(false);
+        setNewGroupModalOpened(false);
         const result = await TaskGroupRepository.getTaskGroups();
         const data = result.map((t) => {
             return {
@@ -45,7 +54,7 @@ const TaskScreen = () => {
         setTaskGroups(data);
     }
 
-    useState(() => {
+    useEffect(() => {
         getTasks();
     }, []);
 
@@ -127,17 +136,25 @@ const TaskScreen = () => {
                                         style={styles.footer}
                                     >
                                         <TaskGroupButon
-                                        icon={CircleFadingPlus}
-                                        
+                                            icon={CircleFadingPlus}
+
                                             taskGroup={group}
-                                            onPress={() => setSelectedTaskGroup(group.id_task_group)}
+                                            onPress={() => {
+                                                setSelectedTaskGroup(group);
+                                                setNewTaskModalOpened(true);
+                                            }}
                                         >Nueva tarea</TaskGroupButon>
 
                                         <TaskGroupButon
                                             icon={Pencil}
                                             taskGroup={group}
-                                            onPress={() => setSelectedTaskGroup(group.id_task_group)}
-                                        >Editar grupo</TaskGroupButon>
+                                            onPress={() => {
+                                                setSelectedTaskGroup(group);
+                                                setEditGroupModalOpened(true);
+                                            }}
+                                        >
+                                            Editar grupo
+                                        </TaskGroupButon>
                                     </View>
 
                                 </CollapsibleSection>
@@ -157,7 +174,6 @@ const TaskScreen = () => {
                         )}
                     </View>
 
-
                 </AppContainer>
             </ScrollView>
             <Button
@@ -173,8 +189,19 @@ const TaskScreen = () => {
                 setModalOpened={setNewGroupModalOpened}
                 onSuccess={getTasks}
             />
+            <EditTaskGroupForm
+                taskGroup={selectedTaskGroup}
+                modalOpened={selectedTaskGroup !== null && editGroupModalOpened}
+                onClose={() => {
+                    setEditGroupModalOpened(false);
+                    setSelectedTaskGroup(null);
+                }}
+                onSuccess={getTasks}
+            />
             <NewTaskForm
-                idGroup={selectedTaskGroup}
+                idGroup={selectedTaskGroup?.id_task_group}
+                modalOpened={newTaskModalOpened}
+                setModalOpened={setNewTaskModalOpened}
                 onClose={() => setSelectedTaskGroup(null)}
                 onSuccess={getTasks}
             />
@@ -278,7 +305,151 @@ const NewTaskGroupForm = ({ modalOpened, setModalOpened, onSuccess }) => {
     )
 }
 
-const NewTaskForm = ({ idGroup, onSuccess, onClose }) => {
+
+const EditTaskGroupForm = ({
+    taskGroup,
+    modalOpened,
+    onSuccess,
+    onClose
+}) => {
+    const { theme } = useTheme();
+    const [confirm, setConfirm] = useState(false);
+
+    const handleDelete = async () => {
+        try {
+            await TaskGroupRepository.deleteTaskGroup(
+                taskGroup.id_task_group
+            );
+
+            setConfirm(false);
+            onClose();
+            onSuccess();
+
+        } catch (err) {
+            console.error(err);
+            alert("Ocurrió un error al eliminar el grupo.");
+        }
+    };
+
+    const handleSubmit = async (values) => {
+        const { name, icon, color } = values;
+
+        try {
+            await TaskGroupRepository.updateTaskGroup(
+                taskGroup.id_task_group,
+                name,
+                color,
+                icon
+            );
+
+            onClose();
+            onSuccess();
+
+        } catch (err) {
+            console.error(err);
+            alert("Ocurrió un error al actualizar el grupo.");
+        }
+    };
+
+    const form = useForm({
+        initialValues: {
+            name: taskGroup?.name ?? "",
+            icon: taskGroup?.icon ?? null,
+            color: taskGroup?.color ?? theme.colors.primary
+        },
+        onSubmit: handleSubmit,
+    });
+
+    // Reinicializar el formulario cuando se selecciona
+    // otro grupo.
+    React.useEffect(() => {
+        if (taskGroup && modalOpened) {
+            form.setValues({
+                name: taskGroup.name ?? "",
+                icon: taskGroup.icon ?? null,
+                color: taskGroup.color ?? theme.colors.primary
+            });
+        }
+    }, [taskGroup?.id_task_group, modalOpened]);
+
+    if (!taskGroup) return null;
+
+    const styles = StyleSheet.create({
+        form: {
+            width: "100%",
+            paddingHorizontal: theme.spacing.md
+        },
+
+        input: {
+            marginBottom: theme.spacing.sm
+        }
+    });
+
+    return (
+        <Modal
+            isOpen={modalOpened}
+            onClose={() => {
+                setConfirm(false);
+                form.reset();
+                onClose();
+            }}
+            title="Editar grupo de tareas"
+        >
+            <Form
+                form={form}
+                style={styles.form}
+            >
+                <Input
+                    label="Nombre del grupo"
+                    name="name"
+                    placeholder="Ingresa el nombre del grupo"
+                    requiredMessage="Debes ingresar un nombre."
+                    required
+                    iconLeft={Boxes}
+                    style={styles.input}
+                />
+
+                <IconPicker
+                    label="Icono"
+                    name="icon"
+                    style={styles.input}
+                />
+
+                <ColorPicker
+                    name="color"
+                    label="Color"
+                    style={styles.input}
+                />
+
+                <Button
+                    style={{ marginTop: theme.spacing.lg }}
+                    onPress={form.submit}
+                >
+                    Guardar cambios
+                </Button>
+
+                <Button
+                    variant="secondary"
+                    style={{ marginTop: theme.spacing.sm }}
+                    onPress={() => setConfirm(true)}
+                >
+                    Eliminar grupo
+                </Button>
+            </Form>
+
+            <ModalConfirm
+                title="¿Eliminar grupo?"
+                content={`Estás a punto de eliminar el grupo "${taskGroup.name}". Esta acción puede eliminar también sus tareas. ¿Deseas continuar?`}
+                isOpen={confirm}
+                setIsOpen={setConfirm}
+                onConfirm={handleDelete}
+            />
+        </Modal>
+    );
+};
+
+
+const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose }) => {
     const { theme } = useTheme();
 
     const handleSubmit = async (values) => {
@@ -324,8 +495,9 @@ const NewTaskForm = ({ idGroup, onSuccess, onClose }) => {
 
     return (
         <Modal
-            isOpen={idGroup !== null}
+            isOpen={(!isEmpty(idGroup)) && (modalOpened)}
             title={"Crear nueva tarea " + idGroup}
+            setIsOpen={setModalOpened}
             onClose={handleClose}
         >
             <Form
@@ -381,7 +553,7 @@ const TaskGroupButon = ({ taskGroup, icon, onPress, children, variant }) => {
             }}
             contentColor={textColor}
             backgroundColor={color}
-            
+
             iconLeft={icon}
 
             onPress={onPress}
