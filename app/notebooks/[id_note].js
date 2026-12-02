@@ -119,8 +119,6 @@ const Note = () => {
             : 'keyboardDidHide';
 
         const showListener = Keyboard.addListener(showEvent, (event) => {
-            console.log("KB Open");
-
             setKeyboard({
                 isOpen: true,
                 height: event.endCoordinates.height
@@ -128,8 +126,6 @@ const Note = () => {
         });
 
         const hideListener = Keyboard.addListener(hideEvent, () => {
-            console.log("KB Closed");
-
             setKeyboard({
                 isOpen: false,
                 height: 0

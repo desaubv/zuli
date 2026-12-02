@@ -222,9 +222,7 @@ const NewTaskGroupForm = ({ modalOpened, setModalOpened, onSuccess }) => {
         const { name, icon, color } = values;
 
         try {
-            console.log(name, icon, color);
             const result = await TaskGroupRepository.createTaskGroup(name, color, icon);
-            console.log(result);
 
             setModalOpened(false);
             onSuccess();
@@ -457,9 +455,7 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
         const { content, due_date } = values;
 
         try {
-            console.log(idGroup, content, due_date);
             const result = await TaskRepository.createTask(idGroup, content, due_date);
-            console.log(result);
 
             onClose();
             onSuccess();
