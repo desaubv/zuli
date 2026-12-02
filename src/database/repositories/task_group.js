@@ -64,6 +64,8 @@ async function updateTaskGroup(id, name, color, icon) {
 
 async function deleteTaskGroup(id) {
     const db = await getDatabase();
+    
+    await db.runAsync(`DELETE FROM task WHERE id_task_group = ?`, [id]);
     const result = await db.runAsync(`DELETE FROM task_group WHERE id_task_group = ?`, [id]);
 
     return result;

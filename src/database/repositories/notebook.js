@@ -40,6 +40,7 @@ async function getNotebooks() {
 
 async function deleteNotebook(id) {
     const db = await getDatabase();
+    await db.runAsync(`DELETE FROM note WHERE id_notebook = ?`, [id]);
     const result = await db.runAsync(`DELETE FROM notebook WHERE id_notebook = ?`, [id]);
 
     return result;

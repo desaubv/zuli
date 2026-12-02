@@ -56,7 +56,7 @@ export default function NotesScreen() {
             gap: 5
         },
 
-        auxText: {
+        noContentText: {
             marginTop: height * 0.25,
             textAlign: "center",
             paddingHorizontal: theme.spacing.md
@@ -100,7 +100,7 @@ export default function NotesScreen() {
 
 
                     {notebooks.length === 0 && (
-                        <Text style={styles.auxText}>
+                        <Text style={styles.noContentText}>
                             En este momento no tienes ningún cuaderno,
                             crea uno en el botón de
                             <BookPlus

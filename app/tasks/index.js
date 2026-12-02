@@ -71,6 +71,12 @@ const TaskScreen = () => {
             gap: 5,
         },
 
+        noContentText: {
+            marginTop: height * 0.25,
+            textAlign: "center",
+            paddingHorizontal: theme.spacing.md
+        },
+
 
         floatingButton: {
             position: "absolute",
@@ -162,7 +168,7 @@ const TaskScreen = () => {
                         }
 
                         {taskGroups.length === 0 && (
-                            <Text style={styles.auxText}>
+                            <Text style={styles.noContentText}>
                                 En este momento no tienes ningúna tarea,
                                 primero crea un grupo en el boton de
                                 <PackagePlus
