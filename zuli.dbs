@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<project name="Zuli" database="Sqlite" id="98888566-b30c-422e-a7a2-8d773771cfa9" >
+	<schema name="Default" />
+	<schema name="public" >
+		<table name="note" >
+			<column name="id_note" type="INTEGER" mandatory="y" />
+			<column name="id_notebook" type="INTEGER" mandatory="y" />
+			<column name="title" type="TEXT" mandatory="y" >
+				<defo><![CDATA['Sin título']]></defo>
+			</column>
+			<column name="content" type="TEXT" mandatory="y" />
+			<column name="created_at" type="DATETIME" mandatory="y" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="DATETIME" mandatory="y" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_note" unique="PRIMARY_KEY" >
+				<column name="id_note" />
+			</index>
+			<fk name="fk_note" to_schema="public" to_table="notebook" delete_action="cascade" update_action="cascade" options="" >
+				<fk_column name="id_notebook" pk="id_notebook" />
+			</fk>
+		</table>
+		<table name="notebook" >
+			<column name="id_notebook" type="INTEGER" mandatory="y" />
+			<column name="title" type="TEXT" mandatory="y" />
+			<column name="icon" type="TEXT" mandatory="y" />
+			<column name="color" type="TEXT" mandatory="y" />
+			<column name="created_at" type="DATETIME" mandatory="y" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<column name="updated_at" type="DATETIME" mandatory="y" >
+				<defo><![CDATA[CURRENT_TIMESTAMP]]></defo>
+			</column>
+			<index name="pk_notebook" unique="PRIMARY_KEY" >
+				<column name="id_notebook" />
+			</index>
+		</table>
+		<table name="notification" >
+			<column name="id_notification" type="INTEGER" mandatory="y" />
+			<column name="id_recurring_group" type="INTEGER" />
+			<column name="service_id" type="TEXT" mandatory="y" />
+			<column name="title" type="TEXT" mandatory="y" />
+			<column name="body" type="TEXT" />
+			<column name="type" type="TEXT" mandatory="y" />
+			<index name="pk_notification" unique="PRIMARY_KEY" >
+				<column name="id_notification" />
+			</index>
+			<fk name="fk_notification" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" >
+				<fk_column name="id_recurring_group" pk="id_recurring_date" />
+			</fk>
+		</table>
+		<table name="recurring_date" >
+			<column name="id_recurring_date" type="INTEGER" mandatory="y" />
+			<column name="type" type="TEXT" mandatory="y" />
+			<column name="each" type="INTEGER" >
+				<defo><![CDATA[0]]></defo>
+			</column>
+			<column name="start_date" type="DATE" mandatory="y" />
+			<column name="end_date" type="DATE" />
+			<column name="stop_at" type="INTEGER" />
+			<column name="value" type="TEXT" />
+			<index name="pk_recurring_date" unique="PRIMARY_KEY" >
+				<column name="id_recurring_date" />
+			</index>
+		</table>
+		<table name="recurring_date_time" >
+			<column name="id_recurring_date_time" type="INTEGER" mandatory="y" />
+			<column name="id_recurring_date" type="INTEGER" mandatory="y" />
+			<column name="time" type="TEXT" />
+			<index name="pk_recurring_date_time" unique="PRIMARY_KEY" >
+				<column name="id_recurring_date_time" />
+			</index>
+			<fk name="fk_recurring_date_time" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" options="" >
+				<fk_column name="id_recurring_date" pk="id_recurring_date" />
+			</fk>
+		</table>
+		<table name="recurring_date_weekday" >
+			<column name="id_recurring_date_weekday" type="INTEGER" mandatory="y" />
+			<column name="recurring_date" type="INTEGER" />
+			<column name="day" type="INTEGER" />
+			<index name="pk_recurring_date_weekday" unique="PRIMARY_KEY" >
+				<column name="id_recurring_date_weekday" />
+			</index>
+			<fk name="fk_recurring_date_weekday" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" options="" >
+				<fk_column name="recurring_date" pk="id_recurring_date" />
+			</fk>
+		</table>
+		<table name="task" >
+			<column name="id_task" type="INTEGER" mandatory="y" />
+			<column name="id_task_group" type="INTEGER" mandatory="y" />
+			<column name="content" type="TEXT" mandatory="y" />
+			<column name="done" type="NUMERIC" mandatory="y" >
+				<defo><![CDATA[0]]></defo>
+			</column>
+			<column name="due_date" type="DATETIME" />
+			<column name="id_notification" type="INTEGER" />
+			<column name="created_at" type="DATETIME" />
+			<column name="updated_at" type="DATETIME" />
+			<index name="pk_task" unique="PRIMARY_KEY" >
+				<column name="id_task" />
+			</index>
+			<fk name="fk_task" to_schema="public" to_table="task_group" delete_action="cascade" update_action="cascade" options="" >
+				<fk_column name="id_task_group" pk="id_task_group" />
+			</fk>
+			<fk name="fk_task_0" to_schema="public" to_table="notification" delete_action="cascade" update_action="cascade" >
+				<fk_column name="id_notification" pk="id_notification" />
+			</fk>
+		</table>
+		<table name="task_group" >
+			<column name="id_task_group" type="INTEGER" mandatory="y" />
+			<column name="name" type="TEXT" mandatory="y" />
+			<column name="icon" type="TEXT" />
+			<column name="color" type="TEXT" mandatory="y" />
+			<column name="created_at" type="DATETIME" />
+			<column name="updated_at" type="DATETIME" />
+			<index name="pk_task_group" unique="PRIMARY_KEY" >
+				<column name="id_task_group" />
+			</index>
+		</table>
+	</schema>
+	<diagram_group name="Default" id="61b32f71-4e55-4ef7-976e-21d7a664e266" >
+		<diagram name="Default Diagram" id="8a54aa59-0fbc-48ed-b506-0720431a8d7c" show_relation="columns" >
+			<entity schema="public" name="note" color="BED3F4" x="931" y="133" />
+			<entity schema="public" name="notebook" color="BED3F4" x="1178" y="133" />
+			<entity schema="public" name="notification" color="C16939" x="532" y="133" />
+			<entity schema="public" name="recurring_date" color="F4DDBE" x="57" y="57" />
+			<entity schema="public" name="recurring_date_time" color="F4DDBE" x="57" y="285" />
+			<entity schema="public" name="task" color="C7F4BE" x="532" y="570" />
+			<entity schema="public" name="task_group" color="C7F4BE" x="532" y="380" />
+		</diagram>
+	</diagram_group>
+</project>
