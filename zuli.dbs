@@ -39,7 +39,7 @@
 		</table>
 		<table name="notification" >
 			<column name="id_notification" type="INTEGER" mandatory="y" />
-			<column name="id_recurring_group" type="INTEGER" />
+			<column name="id_recurring_date" prior="id_recurring_group" type="INTEGER" />
 			<column name="service_id" type="TEXT" mandatory="y" />
 			<column name="title" type="TEXT" mandatory="y" />
 			<column name="body" type="TEXT" />
@@ -48,7 +48,7 @@
 				<column name="id_notification" />
 			</index>
 			<fk name="fk_notification" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" >
-				<fk_column name="id_recurring_group" pk="id_recurring_date" />
+				<fk_column name="id_recurring_date" pk="id_recurring_date" />
 			</fk>
 		</table>
 		<table name="recurring_date" >
@@ -68,7 +68,7 @@
 		<table name="recurring_date_time" >
 			<column name="id_recurring_date_time" type="INTEGER" mandatory="y" />
 			<column name="id_recurring_date" type="INTEGER" mandatory="y" />
-			<column name="time" type="TEXT" />
+			<column name="time" type="TEXT" mandatory="y" />
 			<index name="pk_recurring_date_time" unique="PRIMARY_KEY" >
 				<column name="id_recurring_date_time" />
 			</index>
@@ -122,13 +122,13 @@
 	</schema>
 	<diagram_group name="Default" id="61b32f71-4e55-4ef7-976e-21d7a664e266" >
 		<diagram name="Default Diagram" id="8a54aa59-0fbc-48ed-b506-0720431a8d7c" show_relation="columns" >
-			<entity schema="public" name="note" color="BED3F4" x="931" y="133" />
+			<entity schema="public" name="note" color="BED3F4" x="1178" y="323" />
 			<entity schema="public" name="notebook" color="BED3F4" x="1178" y="133" />
-			<entity schema="public" name="notification" color="C16939" x="532" y="133" />
+			<entity schema="public" name="notification" color="F4DDBE" x="342" y="57" />
 			<entity schema="public" name="recurring_date" color="F4DDBE" x="57" y="57" />
 			<entity schema="public" name="recurring_date_time" color="F4DDBE" x="57" y="285" />
-			<entity schema="public" name="task" color="C7F4BE" x="532" y="570" />
-			<entity schema="public" name="task_group" color="C7F4BE" x="532" y="380" />
+			<entity schema="public" name="task" color="C7F4BE" x="665" y="304" />
+			<entity schema="public" name="task_group" color="C7F4BE" x="665" y="114" />
 		</diagram>
 	</diagram_group>
 </project>
