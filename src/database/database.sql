@@ -1,90 +1,122 @@
-CREATE TABLE IF NOT EXISTS "notebook" (
-	"id_notebook" INTEGER NOT NULL,
-	"title" TEXT NOT NULL,
-	"icon" TEXT NOT NULL,
-	"color" TEXT NOT NULL,
-	"created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	"updated_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	PRIMARY KEY("id_notebook")
-);
+---------------------------------------------------
+---                  notebook                   ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS notebook ( 
+	id_notebook          INTEGER NOT NULL  PRIMARY KEY  ,
+	title                TEXT NOT NULL DEFAULT 'Libro'   ,
+	icon                 TEXT NOT NULL DEFAULT 'Book'   ,
+	color                TEXT NOT NULL DEFAULT '0F766E'   ,
+	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
+	updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   
+ );
 
-CREATE TABLE IF NOT EXISTS "note" (
-	"id_note" INTEGER NOT NULL,
-	"id_notebook" INTEGER NOT NULL,
-	"title" TEXT NOT NULL DEFAULT 'Sin título',
-	"content" TEXT NOT NULL,
-	"created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	"updated_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-	PRIMARY KEY("id_note"),
-	FOREIGN KEY ("id_notebook") REFERENCES "notebook"("id_notebook")
-	ON UPDATE CASCADE ON DELETE CASCADE
-);
+---------------------------------------------------
+---                    note                     ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS note ( 
+	id_note              INTEGER NOT NULL  PRIMARY KEY  ,
+	id_notebook          INTEGER NOT NULL    ,
+	title                TEXT NOT NULL DEFAULT 'Sin título'   ,
+	content              TEXT NOT NULL DEFAULT ''   ,
+	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
+	updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
+	FOREIGN KEY ( id_notebook ) REFERENCES notebook( id_notebook ) ON DELETE CASCADE ON UPDATE CASCADE
+ );
 
-CREATE TABLE IF NOT EXISTS "task_group" (
-	"id_task_group" INTEGER NOT NULL,
-	"name" TEXT NOT NULL,
-	"icon" TEXT,
-	"color" TEXT NOT NULL,
-	"created_at" DATETIME,
-	"updated_at" DATETIME,
-	PRIMARY KEY("id_task_group")
-);
+---------------------------------------------------
+---               recurring_date                ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS recurring_date ( 
+	id_recurring_date    INTEGER NOT NULL  PRIMARY KEY  ,
+	type                 TEXT NOT NULL DEFAULT 'once'   ,
+	"each"               INTEGER NOT NULL DEFAULT 1   ,
+	jump                 INTEGER NOT NULL DEFAULT 0   ,
+	start_date           TEXT NOT NULL DEFAULT CURRENT_DATE   ,
+	end_date             TEXT     ,
+	stop_at              INTEGER     ,
+	value                TEXT     ,
+	CHECK ( type IN ('once', 'daily', 'weekly', 'monthly', 'yearly') ),
+	CHECK ( each >= 1 ),
+	CHECK ( jump >= 0 ),
+	CHECK ( stop_at IS NULL OR stop_at > 0 ),
+	CHECK ( end_date IS NULL OR end_date >= start_date )
+ );
 
-CREATE TABLE IF NOT EXISTS "task" (
-	"id_task" INTEGER NOT NULL,
-	"id_task_group" INTEGER NOT NULL,
-	"content" TEXT NOT NULL,
-	"done" BOOLEAN NOT NULL DEFAULT 0,
-	"due_date" DATETIME,
-	"created_at" DATETIME,
-	"updated_at" DATETIME,
-	PRIMARY KEY("id_task"),
-	FOREIGN KEY ("id_task_group") REFERENCES "task_group"("id_task_group")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
-);
+---------------------------------------------------
+---                notification                 ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS notification ( 
+	id_notification      INTEGER NOT NULL  PRIMARY KEY  ,
+	id_recurring_date    INTEGER     ,
+	service_id           TEXT NOT NULL    ,
+	title                TEXT NOT NULL DEFAULT 'Notificación sin título'   ,
+	body                 TEXT     ,
+	type                 TEXT NOT NULL DEFAULT 'simple'   ,
+	route                TEXT     ,
+	data                 TEXT     ,
+	actions              TEXT     ,
+	enabled              INTEGER NOT NULL DEFAULT 1   ,
+	created_at           TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
+	updated_at           TEXT     ,
+	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
+ );
 
-CREATE TABLE IF NOT EXISTS "recurring_date" (
-	"id_recurring_date" INTEGER NOT NULL,
-	-- once, daily, weekly, weekdays, monthly, custom
-	"type" TEXT NOT NULL,
-	-- Cada cuantos se va a ejecutar, por ejemplo, si es daily, y este valor es 1, se repetirá uno si, uno no:
-	-- 
-	-- Si, no, si, no, ...
-	"each" INTEGER DEFAULT 0,
-	"start_date" DATE NOT NULL,
-	-- Fecha en la que terminará la recurencia [OPCIONAL]
-	"end_date" DATE,
-	-- Parar a las n repeticiones
-	"stop_at" INTEGER,
-	"value" TEXT,
-	PRIMARY KEY("id_recurring_date")
-);
+---------------------------------------------------
+---           notification_execution            ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS notification_execution ( 
+	id_notification_execution INTEGER NOT NULL  PRIMARY KEY  ,
+	id_notification      INTEGER NOT NULL    ,
+	scheduled_at         TEXT NOT NULL    ,
+	executed_at          TEXT     ,
+	status               TEXT NOT NULL DEFAULT 'pending'   ,
+	platform_id          TEXT     ,
+	FOREIGN KEY ( id_notification ) REFERENCES notification( id_notification ) ON DELETE CASCADE ON UPDATE CASCADE,
+	CHECK ( 
+            status IN (
+                'pending',
+                'scheduled',
+                'delivered',
+                'completed',
+                'cancelled',
+                'failed') )
+ );
 
-CREATE TABLE IF NOT EXISTS "recurring_date_time" (
-	"id_recurring_date_time" INTEGER NOT NULL,
-	"id_recurring_date" INTEGER NOT NULL,
-	"time" TIME,
-	PRIMARY KEY("id_recurring_date_time"),
-	FOREIGN KEY ("id_recurring_date") REFERENCES "recurring_date"("id_recurring_date")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
-);
+---------------------------------------------------
+---             recurring_date_time             ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS recurring_date_time ( 
+	id_recurring_date_time INTEGER NOT NULL  PRIMARY KEY  ,
+	id_recurring_date    INTEGER NOT NULL    ,
+	time                 TEXT NOT NULL DEFAULT '00:00'   ,
+	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
+ );
 
-CREATE TABLE IF NOT EXISTS "recurring_date_weekday" (
-	"id_recurring_date_weekday" INTEGER NOT NULL,
-	"recurring_date" INTEGER,
-	-- Dia de la semana:
-	-- 0 - Lunes
-	-- 1 - Martes
-	-- 2 - Miércoles
-	-- . . .
-	-- 6 - Domingo
-	"day" INTEGER,
-	PRIMARY KEY("id_recurring_date_weekday"),
-	FOREIGN KEY ("recurring_date") REFERENCES "recurring_date"("id_recurring_date")
-	ON UPDATE NO ACTION ON DELETE NO ACTION
-);
+---------------------------------------------------
+---                 task_group                  ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS task_group ( 
+	id_task_group        INTEGER NOT NULL  PRIMARY KEY  ,
+	name                 TEXT NOT NULL DEFAULT 'Grupo de Tareas'   ,
+	icon                 TEXT     ,
+	color                TEXT NOT NULL DEFAULT '#0F766E'   ,
+	created_at           DATETIME     ,
+	updated_at           DATETIME     
+ );
 
-CREATE TABLE IF NOT EXISTS "notification" (
-	"id_notification" INTEGER NOT NULL,
-	PRIMARY KEY("id_notification")
-);
+---------------------------------------------------
+---                    task                     ---
+---------------------------------------------------
+CREATE TABLE IF NOT EXISTS task ( 
+	id_task              INTEGER NOT NULL  PRIMARY KEY  ,
+	id_task_group        INTEGER NOT NULL    ,
+	content              TEXT NOT NULL DEFAULT ''   ,
+	done                 NUMERIC NOT NULL DEFAULT 0   ,
+	due_date             DATETIME     ,
+	id_notification      INTEGER     ,
+	created_at           DATETIME     ,
+	updated_at           DATETIME     ,
+	FOREIGN KEY ( id_task_group ) REFERENCES task_group( id_task_group ) ON DELETE CASCADE ON UPDATE CASCADE,
+	FOREIGN KEY ( id_notification ) REFERENCES notification( id_notification ) ON DELETE CASCADE ON UPDATE CASCADE
+ );
+
