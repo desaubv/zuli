@@ -15,7 +15,7 @@ import {
     ScrollView,
     Keyboard,
 } from 'react-native';
-import { formatDate } from 'services/dates';
+import { formatDate } from 'services/date';
 
 import { useTheme } from 'theme/useTheme';
 import Line from 'components/layout/Line';

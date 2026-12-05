@@ -1,27 +1,34 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 
-import { ThemeProvider } from "theme/themeProvider";
-
-import { initializeDatabase } from "database/migrations";
-import NotificationService from "services/notification";
-
 import MainLayout from "components/layout/MainLayout";
-import { Outfit_100Thin, Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold, Outfit_800ExtraBold, useFonts } from "@expo-google-fonts/outfit";
+
+import { 
+    Outfit_100Thin, 
+    Outfit_400Regular, 
+    Outfit_500Medium, 
+    Outfit_600SemiBold, 
+    Outfit_700Bold,
+    Outfit_800ExtraBold, 
+    useFonts 
+} from "@expo-google-fonts/outfit";
 import { GoogleSansCode_400Regular } from "@expo-google-fonts/google-sans-code";
 import { DMMono_400Regular } from "@expo-google-fonts/dm-mono";
+
+import { initializeDatabase } from "database/migrations";
+import { ThemeProvider } from "theme/themeProvider";
 
 export default function RootLayout() {
     const [ready, setReady] = useState(false);
 
     const [fontsLoaded] = useFonts({
-        "Outfil-Thin":      Outfit_100Thin,
-        "Outfil-Regular":   Outfit_400Regular,
-        "Outfil-Medium":    Outfit_500Medium,
-        "Outfil-SemiBold":  Outfit_600SemiBold,
-        "Outfil-Bold":      Outfit_700Bold,
+        "Outfil-Thin": Outfit_100Thin,
+        "Outfil-Regular": Outfit_400Regular,
+        "Outfil-Medium": Outfit_500Medium,
+        "Outfil-SemiBold": Outfit_600SemiBold,
+        "Outfil-Bold": Outfit_700Bold,
         "Outfil-ExtraBold": Outfit_800ExtraBold,
-        
+
         "DM-Mono": DMMono_400Regular,
 
         "Google-Sans-Code": GoogleSansCode_400Regular
@@ -38,11 +45,12 @@ export default function RootLayout() {
         }
 
         async function initializeNotifications() {
-            NotificationService.initialize();
+            
         }
 
+
         initializeDB();
-        initializeNotifications();
+        // initializeNotifications();
     }, []);
 
     if (!ready || !fontsLoaded) {
@@ -55,7 +63,7 @@ export default function RootLayout() {
 
     return (
         <ThemeProvider>
-            <MainLayout/>
+            <MainLayout />
         </ThemeProvider>
     );
 }

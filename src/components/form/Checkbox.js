@@ -5,8 +5,8 @@ import {
     StyleSheet,
 } from "react-native";
 import { Check } from "lucide-react-native";
-import { themes } from "theme/themes";
 import Text from "components/Text/Text";
+import { useTheme } from "theme/useTheme";
 
 export default function Checkbox({
     label,
@@ -14,13 +14,20 @@ export default function Checkbox({
     onValueChange,
     disabled = false,
     style,
+    color,
+    iconColor,
     labelStyle,
 }) {
+    const {theme} = useTheme();
+
     const handlePress = () => {
         if (!disabled) {
             onValueChange?.(!value);
         }
     };
+
+    const selectedColor = color ?? theme.colors.primary;
+    const selectedIconColor = iconColor ?? "white";
 
     const styles = StyleSheet.create({
         container: {
@@ -35,7 +42,7 @@ export default function Checkbox({
 
         label: {
             flex: 1,
-            fontSize: themes.text.baseSize,
+            fontSize: theme.text.baseSize,
             color: "#26384A",
 
             marginRight: 16,
@@ -46,7 +53,7 @@ export default function Checkbox({
             height: 24,
 
             borderWidth: 2,
-            borderColor: "#53677D",
+            borderColor: selectedColor,
             borderRadius: 6,
 
             alignItems: "center",
@@ -56,8 +63,8 @@ export default function Checkbox({
         },
 
         checked: {
-            backgroundColor: "#53677D",
-            borderColor: "#53677D",
+            backgroundColor: selectedColor,
+            borderColor: selectedColor,
         },
 
         disabled: {
@@ -88,7 +95,7 @@ export default function Checkbox({
                 {value && (
                     <Check
                         size={18}
-                        color="#FFFFFF"
+                        color={selectedIconColor}
                         strokeWidth={3}
                     />
                 )}

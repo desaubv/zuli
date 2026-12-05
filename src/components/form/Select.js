@@ -38,6 +38,8 @@ export default function Select({
     required = false,
     requiredMessage = "Selecciona una opción.",
 
+    color,
+    iconColor,
     iconLeft: IconLeft,
 
     editable = true,
@@ -161,6 +163,9 @@ export default function Select({
         closeModal();
     };
 
+    const selectedColor = color ?? theme.colors.primary;
+    const selectedIconColor = iconColor ?? "white";
+
     const styles = StyleSheet.create({
         wrapper: {
             width: "100%",
@@ -275,7 +280,7 @@ export default function Select({
         },
 
         selectedOption: {
-            backgroundColor: theme.colors.primary + "12",
+            backgroundColor: selectedColor + "12",
         },
 
         check: {
@@ -319,7 +324,7 @@ export default function Select({
                 {IconLeft && (
                     <IconLeft
                         size={24}
-                        color="#53677D"
+                        color={selectedColor}
                         strokeWidth={2}
                         style={styles.leftIcon}
                     />

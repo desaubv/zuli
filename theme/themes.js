@@ -84,11 +84,12 @@ const baseTheme = {
 
             "error": "#ec5e5e",
             "errorBackground": "#FDECEC",
-
+            
             "info": "#549df1",
             "infoBackground": "#EAF3FE",
         },
-
+        "error": "#ec5e5e",
+        
         "focus": "#087E8B",
         "overlay": "#00000066",
         "shadow": "#152D3B"

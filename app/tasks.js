@@ -18,7 +18,6 @@ import React, { useEffect, useState } from 'react';
 import { View, useWindowDimensions, StyleSheet, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isLightColor } from 'services/color';
-import NotificationService from 'services/notification';
 import { isEmpty } from 'services/utilities';
 import { useTheme } from 'theme/useTheme';
 import * as Haptics from 'expo-haptics';

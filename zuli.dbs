@@ -20,7 +20,7 @@
 			<index name="pk_note" unique="PRIMARY_KEY" >
 				<column name="id_note" />
 			</index>
-			<fk name="fk_note" to_schema="public" to_table="notebook" delete_action="cascade" update_action="cascade" options="" >
+			<fk name="fk_note" to_schema="public" to_table="notebook" delete_action="cascade" update_action="cascade" >
 				<fk_column name="id_notebook" pk="id_notebook" />
 			</fk>
 		</table>
@@ -47,7 +47,7 @@
 		</table>
 		<table name="notification" >
 			<column name="id_notification" type="INTEGER" mandatory="y" />
-			<column name="id_recurring_date" prior="id_recurring_group" type="INTEGER" />
+			<column name="id_recurring_date" type="INTEGER" />
 			<column name="service_id" type="TEXT" mandatory="y" />
 			<column name="title" type="TEXT" mandatory="y" >
 				<defo><![CDATA['Notificación sin título']]></defo>
@@ -69,6 +69,12 @@
 			<index name="pk_notification" unique="PRIMARY_KEY" >
 				<column name="id_notification" />
 			</index>
+			<index name="idx_notification_enabled" unique="NORMAL" >
+				<column name="enabled" />
+			</index>
+			<index name="idx_notification_service" unique="NORMAL" >
+				<column name="service_id" />
+			</index>
 			<fk name="fk_notification" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" >
 				<fk_column name="id_recurring_date" pk="id_recurring_date" />
 			</fk>
@@ -85,9 +91,21 @@
 			<index name="pk_notification_execution" unique="PRIMARY_KEY" >
 				<column name="id_notification_execution" />
 			</index>
-			<constraint name="Cns_notification_execution_status" >
-				<string><![CDATA[
-            status IN (
+			<index name="idx_notification_execution_notification" unique="NORMAL" >
+				<column name="id_notification" />
+			</index>
+			<index name="idx_notification_execution_status" unique="NORMAL" >
+				<column name="status" />
+			</index>
+			<index name="idx_notification_execution_date" unique="NORMAL" >
+				<column name="scheduled_at" />
+			</index>
+			<index name="idx_notification_execution_unique" unique="NORMAL" spec="UNIQUE" >
+				<column name="id_notification" />
+				<column name="scheduled_at" />
+			</index>
+			<constraint name="CK_notification_execution" type="CHECK" options="" >
+				<string><![CDATA[status IN (
                 'pending',
                 'scheduled',
                 'delivered',
@@ -103,9 +121,8 @@
 			<column name="id_recurring_date" type="INTEGER" mandatory="y" />
 			<column name="type" type="TEXT" mandatory="y" >
 				<defo><![CDATA['once']]></defo>
-				<comment><![CDATA[once, daily, weekly, weekdays, monthly]]></comment>
 			</column>
-			<column name="each" type="INTEGER" mandatory="y" >
+			<column name="every" type="INTEGER" mandatory="y" >
 				<defo><![CDATA[1]]></defo>
 			</column>
 			<column name="jump" type="INTEGER" mandatory="y" >
@@ -120,19 +137,19 @@
 			<index name="pk_recurring_date" unique="PRIMARY_KEY" >
 				<column name="id_recurring_date" />
 			</index>
-			<constraint name="Cns_recurring_date_type" >
+			<constraint name="CK_recurring_date" type="CHECK" options="" >
 				<string><![CDATA[type IN ('once', 'daily', 'weekly', 'monthly', 'yearly')]]></string>
 			</constraint>
-			<constraint name="Cns_recurring_date_each" >
-				<string><![CDATA[each >= 1]]></string>
+			<constraint name="CK_recurring_date_001" type="CHECK" options="" >
+				<string><![CDATA[every >= 1]]></string>
 			</constraint>
-			<constraint name="Cns_recurring_date_jump" >
+			<constraint name="CK_recurring_date_002" type="CHECK" options="" >
 				<string><![CDATA[jump >= 0]]></string>
 			</constraint>
-			<constraint name="Cns_recurring_date_stop_at" >
+			<constraint name="CK_recurring_date_003" type="CHECK" options="" >
 				<string><![CDATA[stop_at IS NULL OR stop_at > 0]]></string>
 			</constraint>
-			<constraint name="CK_recurring_date" type="CHECK" options="" >
+			<constraint name="CK_recurring_date_004" type="CHECK" options="" >
 				<string><![CDATA[end_date IS NULL OR end_date >= start_date]]></string>
 			</constraint>
 		</table>
@@ -145,19 +162,11 @@
 			<index name="pk_recurring_date_time" unique="PRIMARY_KEY" >
 				<column name="id_recurring_date_time" />
 			</index>
-			<fk name="fk_recurring_date_time" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" options="" >
-				<fk_column name="id_recurring_date" pk="id_recurring_date" />
-			</fk>
-		</table>
-		<table name="recurring_date_weekday" >
-			<column name="id_recurring_date_weekday" type="INTEGER" mandatory="y" />
-			<column name="recurring_date" type="INTEGER" />
-			<column name="day" type="INTEGER" />
-			<index name="pk_recurring_date_weekday" unique="PRIMARY_KEY" >
-				<column name="id_recurring_date_weekday" />
+			<index name="idx_recurring_date_time" unique="NORMAL" >
+				<column name="id_recurring_date" />
 			</index>
-			<fk name="fk_recurring_date_weekday" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" options="" >
-				<fk_column name="recurring_date" pk="id_recurring_date" />
+			<fk name="fk_recurring_date_time" to_schema="public" to_table="recurring_date" delete_action="cascade" update_action="cascade" >
+				<fk_column name="id_recurring_date" pk="id_recurring_date" />
 			</fk>
 		</table>
 		<table name="task" >
@@ -176,7 +185,7 @@
 			<index name="pk_task" unique="PRIMARY_KEY" >
 				<column name="id_task" />
 			</index>
-			<fk name="fk_task" to_schema="public" to_table="task_group" delete_action="cascade" update_action="cascade" options="" >
+			<fk name="fk_task" to_schema="public" to_table="task_group" delete_action="cascade" update_action="cascade" >
 				<fk_column name="id_task_group" pk="id_task_group" />
 			</fk>
 			<fk name="fk_task_0" to_schema="public" to_table="notification" delete_action="cascade" update_action="cascade" >
@@ -201,212 +210,14 @@
 	</schema>
 	<diagram_group name="Default" id="61b32f71-4e55-4ef7-976e-21d7a664e266" >
 		<diagram name="Parsed Script Layout" id="8a54aa59-0fbc-48ed-b506-0720431a8d7c" show_relation="columns" >
-			<script name="SQL_Editor" id="bc8c3995-4993-41ef-b2c1-a893999faf97" language="SQL" confirmed="y" >
-				<string><![CDATA[DROP ALL DATABASE;
-
----------------------------------------------------
----                  notebook                   ---
----------------------------------------------------
-CREATE TABLE notebook ( 
-	id_notebook          INTEGER NOT NULL  PRIMARY KEY  ,
-	title                TEXT NOT NULL    ,
-	icon                 TEXT NOT NULL    ,
-	color                TEXT NOT NULL    ,
-	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   
- );
-
----------------------------------------------------
----                    note                     ---
----------------------------------------------------
-CREATE TABLE note ( 
-	id_note              INTEGER NOT NULL  PRIMARY KEY  ,
-	id_notebook          INTEGER NOT NULL    ,
-	title                TEXT NOT NULL DEFAULT 'Sin título'   ,
-	content              TEXT NOT NULL    ,
-	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	FOREIGN KEY ( id_notebook ) REFERENCES notebook( id_notebook ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----               recurring_date                ---
----------------------------------------------------
-CREATE TABLE recurring_date ( 
-	id_recurring_date    INTEGER NOT NULL  PRIMARY KEY  ,
-	type                 TEXT NOT NULL    ,
-	"each"               INTEGER  DEFAULT 0   ,
-	start_date           DATE NOT NULL    ,
-	end_date             DATE     ,
-	stop_at              INTEGER     ,
-	value                TEXT     
- );
-
----------------------------------------------------
----                notification                 ---
----------------------------------------------------
-CREATE TABLE notification ( 
-	id_notification      INTEGER NOT NULL  PRIMARY KEY  ,
-	id_recurring_date    INTEGER     ,
-	service_id           TEXT NOT NULL    ,
-	title                TEXT NOT NULL    ,
-	body                 TEXT     ,
-	type                 TEXT NOT NULL    ,
-	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----             recurring_date_time             ---
----------------------------------------------------
-CREATE TABLE recurring_date_time ( 
-	id_recurring_date_time INTEGER NOT NULL  PRIMARY KEY  ,
-	id_recurring_date    INTEGER NOT NULL    ,
-	time                 TEXT NOT NULL    ,
-	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----           recurring_date_weekday            ---
----------------------------------------------------
-CREATE TABLE recurring_date_weekday ( 
-	id_recurring_date_weekday INTEGER NOT NULL  PRIMARY KEY  ,
-	recurring_date       INTEGER     ,
-	day                  INTEGER     ,
-	FOREIGN KEY ( recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----                 task_group                  ---
----------------------------------------------------
-CREATE TABLE task_group ( 
-	id_task_group        INTEGER NOT NULL  PRIMARY KEY  ,
-	name                 TEXT NOT NULL    ,
-	icon                 TEXT     ,
-	color                TEXT NOT NULL    ,
-	created_at           DATETIME     ,
-	updated_at           DATETIME     
- );
-
----------------------------------------------------
----                    task                     ---
----------------------------------------------------
-CREATE TABLE task ( 
-	id_task              INTEGER NOT NULL  PRIMARY KEY  ,
-	id_task_group        INTEGER NOT NULL    ,
-	content              TEXT NOT NULL    ,
-	done                 NUMERIC NOT NULL DEFAULT 0   ,
-	due_date             DATETIME     ,
-	id_notification      INTEGER     ,
-	created_at           DATETIME     ,
-	updated_at           DATETIME     ,
-	FOREIGN KEY ( id_task_group ) REFERENCES task_group( id_task_group ) ON DELETE CASCADE ON UPDATE CASCADE,
-	FOREIGN KEY ( id_notification ) REFERENCES notification( id_notification ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
-]]></string>
-			</script>
-			<script name="SQL_Editor_002" id="469a0752-7709-48cd-8181-8c6a47b9d9ba" language="SQL" >
-				<string><![CDATA[---------------------------------------------------
----                  notebook                   ---
----------------------------------------------------
-CREATE TABLE notebook ( 
-	id_notebook          INTEGER NOT NULL  PRIMARY KEY  ,
-	title                TEXT NOT NULL DEFAULT 'Libro'   ,
-	icon                 TEXT NOT NULL DEFAULT 'Book'   ,
-	color                TEXT NOT NULL DEFAULT '0F766E'   ,
-	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   
- );
-
----------------------------------------------------
----                    note                     ---
----------------------------------------------------
-CREATE TABLE note ( 
-	id_note              INTEGER NOT NULL  PRIMARY KEY  ,
-	id_notebook          INTEGER NOT NULL    ,
-	title                TEXT NOT NULL DEFAULT 'Sin título'   ,
-	content              TEXT NOT NULL DEFAULT ''   ,
-	created_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	updated_at           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	FOREIGN KEY ( id_notebook ) REFERENCES notebook( id_notebook ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----               recurring_date                ---
----------------------------------------------------
-CREATE TABLE recurring_date ( 
-	id_recurring_date    INTEGER NOT NULL  PRIMARY KEY  ,
-	type                 TEXT NOT NULL DEFAULT 'once'   ,
-	"each"               INTEGER  DEFAULT 0   ,
-	start_date           DATE NOT NULL DEFAULT CURRENT_DATE   ,
-	end_date             DATE     ,
-	stop_at              INTEGER     ,
-	value                TEXT     
- );
-
----------------------------------------------------
----                notification                 ---
----------------------------------------------------
-CREATE TABLE notification ( 
-	id_notification      INTEGER NOT NULL  PRIMARY KEY  ,
-	id_recurring_date    INTEGER     ,
-	service_id           TEXT NOT NULL    ,
-	title                TEXT NOT NULL DEFAULT 'Notificación sin título'   ,
-	body                 TEXT     ,
-	type                 TEXT NOT NULL DEFAULT 'simple'   ,
-	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----             recurring_date_time             ---
----------------------------------------------------
-CREATE TABLE recurring_date_time ( 
-	id_recurring_date_time INTEGER NOT NULL  PRIMARY KEY  ,
-	id_recurring_date    INTEGER NOT NULL    ,
-	time                 TEXT NOT NULL DEFAULT '00:00'   ,
-	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----           recurring_date_weekday            ---
----------------------------------------------------
-CREATE TABLE recurring_date_weekday ( 
-	id_recurring_date_weekday INTEGER NOT NULL  PRIMARY KEY  ,
-	recurring_date       INTEGER     ,
-	day                  INTEGER     ,
-	FOREIGN KEY ( recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
----------------------------------------------------
----                 task_group                  ---
----------------------------------------------------
-CREATE TABLE task_group ( 
-	id_task_group        INTEGER NOT NULL  PRIMARY KEY  ,
-	name                 TEXT NOT NULL DEFAULT 'Grupo de Tareas'   ,
-	icon                 TEXT     ,
-	color                TEXT NOT NULL DEFAULT '#0F766E'   ,
-	created_at           DATETIME     ,
-	updated_at           DATETIME     
- );
-
----------------------------------------------------
----                    task                     ---
----------------------------------------------------
-CREATE TABLE task ( 
-	id_task              INTEGER NOT NULL  PRIMARY KEY  ,
-	id_task_group        INTEGER NOT NULL    ,
-	content              TEXT NOT NULL DEFAULT ''   ,
-	done                 NUMERIC NOT NULL DEFAULT 0   ,
-	due_date             DATETIME     ,
-	id_notification      INTEGER     ,
-	created_at           DATETIME     ,
-	updated_at           DATETIME     ,
-	FOREIGN KEY ( id_task_group ) REFERENCES task_group( id_task_group ) ON DELETE CASCADE ON UPDATE CASCADE,
-	FOREIGN KEY ( id_notification ) REFERENCES notification( id_notification ) ON DELETE CASCADE ON UPDATE CASCADE
- );
-
-]]></string>
-			</script>
+			<entity schema="public" name="note" color="BED3F4" x="57" y="57" />
+			<entity schema="public" name="notebook" color="BED3F4" x="304" y="57" />
+			<entity schema="public" name="notification" color="C7F4BE" x="589" y="57" />
+			<entity schema="public" name="notification_execution" color="C7F4BE" x="1140" y="171" />
+			<entity schema="public" name="recurring_date" color="C7F4BE" x="855" y="456" />
+			<entity schema="public" name="recurring_date_time" color="C7F4BE" x="1140" y="456" />
+			<entity schema="public" name="task" color="C7F4BE" x="1463" y="171" />
+			<entity schema="public" name="task_group" color="C7F4BE" x="874" y="171" />
 		</diagram>
 	</diagram_group>
 </project>

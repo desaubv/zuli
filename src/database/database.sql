@@ -29,17 +29,16 @@ CREATE TABLE IF NOT EXISTS note (
 CREATE TABLE IF NOT EXISTS recurring_date ( 
 	id_recurring_date    INTEGER NOT NULL  PRIMARY KEY  ,
 	type                 TEXT NOT NULL DEFAULT 'once'   ,
-	"each"               INTEGER NOT NULL DEFAULT 1   ,
+	every                INTEGER NOT NULL DEFAULT 1   ,
 	jump                 INTEGER NOT NULL DEFAULT 0   ,
 	start_date           TEXT NOT NULL DEFAULT CURRENT_DATE   ,
 	end_date             TEXT     ,
 	stop_at              INTEGER     ,
 	value                TEXT     ,
 	CHECK ( type IN ('once', 'daily', 'weekly', 'monthly', 'yearly') ),
-	CHECK ( each >= 1 ),
+	CHECK ( every >= 1 ),
 	CHECK ( jump >= 0 ),
-	CHECK ( stop_at IS NULL OR stop_at > 0 ),
-	CHECK ( end_date IS NULL OR end_date >= start_date )
+	CHECK ( stop_at IS NULL OR stop_at > 0 )
  );
 
 ---------------------------------------------------
@@ -120,3 +119,23 @@ CREATE TABLE IF NOT EXISTS task (
 	FOREIGN KEY ( id_notification ) REFERENCES notification( id_notification ) ON DELETE CASCADE ON UPDATE CASCADE
  );
 
+CREATE INDEX IF NOT EXISTS idx_recurring_date_time
+ON recurring_date_time(id_recurring_date);
+
+CREATE INDEX IF NOT EXISTS idx_notification_execution_notification
+ON notification_execution(id_notification);
+
+CREATE INDEX IF NOT EXISTS idx_notification_execution_status
+ON notification_execution(status);
+
+CREATE INDEX IF NOT EXISTS idx_notification_execution_date
+ON notification_execution(scheduled_at);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_notification_execution_unique
+ON notification_execution(id_notification, scheduled_at);
+
+CREATE INDEX IF NOT EXISTS idx_notification_enabled
+ON notification(enabled);
+
+CREATE INDEX IF NOT EXISTS idx_notification_service
+ON notification(service_id);

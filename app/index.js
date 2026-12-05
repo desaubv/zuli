@@ -6,7 +6,6 @@ import Button from "components/ui/Button";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
-import NotificationService from "services/notification";
 const { useTheme } = require("theme/useTheme");
 
 export default function HomeScreen() {
