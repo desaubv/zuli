@@ -24,7 +24,6 @@ const MainLayout = () => {
                         label="Inicio"
                         href="/"
                         icon={House}
-                        disabled
                     />
 
                     <NavigationItem
