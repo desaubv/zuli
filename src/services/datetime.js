@@ -23,9 +23,12 @@ function toDate(value) {
         return new Date(value);
     }
 
+    if (typeof value === "string") {
+        return new Date(value);
+    }
+
     return null;
 };
-
 
 function timestampToDate(timestamp, options = {}) {
     if (!isValidTimestamp(timestamp)) return null;
@@ -54,9 +57,11 @@ function timestampToDate(timestamp, options = {}) {
 };
 
 
-const formatRelativeTime = (date) => {
+const dateToRelativeString = (date) => {
+    console.log(date);
     const target = toDate(date);
     const now = new Date();
+    
 
     if (isNaN(target.getTime())) return "";
 
@@ -184,7 +189,7 @@ const formatRelativeTime = (date) => {
 };
 
 
-function formatDate(date, format = "YYYY-MM-DD HH:mm:ss") {
+function dateToString(date, format = "YYYY-MM-DD HH:mm:ss") {
     if (!(date instanceof Date) || isNaN(date.getTime())) {
         return null;
     }
@@ -249,6 +254,7 @@ export {
     isValidTimestamp,
     toDate,
     timestampToDate,
-    formatRelativeTime,
-    formatDate,
+
+    dateToRelativeString,
+    dateToString,
 };

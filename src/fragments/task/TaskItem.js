@@ -8,13 +8,12 @@ import {
 } from "react-native";
 import * as Haptics from 'expo-haptics';
 
-
 import { useTheme } from "theme/useTheme";
 import { useRouter } from "expo-router";
 import { Circle, CircleCheckBig } from "lucide-react-native";
 import Text from "components/Text/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { formatRelativeTime } from "services/date";
+import { dateToRelativeString } from "services/datetime";
 import TaskRepository from "database/repositories/task";
 import ModalConfirm from "components/modal/ModalConfirm";
 
@@ -149,7 +148,7 @@ const TaskItem = ({
 
                     {due_date ? (
                         <Text variant="secondary" style={styles.dueDate}>
-                            {formatRelativeTime(due_date)}
+                            {dateToRelativeString(due_date)}
                         </Text>
                     ) : null}
                 </View>

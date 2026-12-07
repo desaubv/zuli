@@ -13,7 +13,6 @@ import { X } from "lucide-react-native";
 import { useTheme } from "theme/useTheme";
 import { useFormField } from "./FormContext";
 import Text from "components/Text/Text";
-import { fonts } from "expo-router/build/react-navigation/native/theming/fonts.js";
 
 // --------------------------------------------------
 // Helpers
@@ -21,8 +20,11 @@ import { fonts } from "expo-router/build/react-navigation/native/theming/fonts.j
 
 const pad = (value) => String(value).padStart(2, "0");
 
-const formatWebDate = (date, mode = "datetime") => {
-    if (!date || isNaN(date.getTime())) return "";
+const isValidDate = (date) =>
+    date instanceof Date && !isNaN(date.getTime());
+
+const formatDateValue = (date, mode = "datetime") => {
+    if (!isValidDate(date)) return "";
 
     const year = date.getFullYear();
     const month = pad(date.getMonth() + 1);
@@ -38,30 +40,98 @@ const formatWebDate = (date, mode = "datetime") => {
         return `${hours}:${minutes}`;
     }
 
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
+    return `${year}-${month}-${day} ${hours}:${minutes}`;
 };
 
-const parseWebDate = (value, mode, previousDate) => {
+const parseDateValue = (value, mode = "datetime") => {
     if (!value) return null;
 
-    if (mode === "date") {
-        const [year, month, day] = value.split("-").map(Number);
-        const date = previousDate ? new Date(previousDate) : new Date();
+    if (value instanceof Date) {
+        return isValidDate(value) ? new Date(value) : null;
+    }
 
-        date.setFullYear(year, month - 1, day);
+    if (typeof value !== "string") return null;
+
+    let date;
+
+    if (mode === "date") {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+        if (!match) return null;
+
+        const [, year, month, day] = match;
+
+        date = new Date(
+            Number(year),
+            Number(month) - 1,
+            Number(day)
+        );
+
+        if (
+            date.getFullYear() !== Number(year) ||
+            date.getMonth() !== Number(month) - 1 ||
+            date.getDate() !== Number(day)
+        ) return null;
+
         return date;
     }
 
     if (mode === "time") {
-        const [hours, minutes] = value.split(":").map(Number);
-        const date = previousDate ? new Date(previousDate) : new Date();
+        const match = /^(\d{2}):(\d{2})$/.exec(value);
+        if (!match) return null;
 
-        date.setHours(hours, minutes, 0, 0);
+        const [, hours, minutes] = match;
+
+        if (Number(hours) > 23 || Number(minutes) > 59) {
+            return null;
+        }
+
+        date = new Date();
+        date.setHours(Number(hours), Number(minutes), 0, 0);
+
         return date;
     }
 
-    // datetime-local se interpreta como hora local.
-    return new Date(value);
+    const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(value);
+    if (!match) return null;
+
+    const [, year, month, day, hours, minutes] = match;
+
+    date = new Date(
+        Number(year),
+        Number(month) - 1,
+        Number(day),
+        Number(hours),
+        Number(minutes)
+    );
+
+    if (
+        date.getFullYear() !== Number(year) ||
+        date.getMonth() !== Number(month) - 1 ||
+        date.getDate() !== Number(day) ||
+        date.getHours() !== Number(hours) ||
+        date.getMinutes() !== Number(minutes)
+    ) return null;
+
+    return date;
+};
+
+// Formato requerido por los inputs HTML.
+const formatWebValue = (date, mode) => {
+    if (!isValidDate(date)) return "";
+
+    if (mode === "datetime") {
+        return formatDateValue(date, mode).replace(" ", "T");
+    }
+
+    return formatDateValue(date, mode);
+};
+
+const toDate = (value, mode = "datetime") => {
+    if (value instanceof Date) {
+        return isValidDate(value) ? value : new Date();
+    }
+
+    return parseDateValue(value, mode) ?? new Date();
 };
 
 // --------------------------------------------------
@@ -114,7 +184,7 @@ export default function DateTimeInput({
         requiredMessage,
     });
 
-    const currentValue = value ?? formValue ?? null;
+    const currentValue = value ?? formValue ?? "";
     const handleChange = onChange ?? setFormValue;
 
     const [visible, setVisible] = useState(false);
@@ -129,23 +199,21 @@ export default function DateTimeInput({
 
     const isEditable = editable && !disabled;
 
-    const selectedDate = currentValue != null && currentValue !== ""
-        ? new Date(Number(currentValue))
-        : null;
+    const selectedDate = parseDateValue(currentValue, mode);
+    const hasValue = Boolean(currentValue) && selectedDate !== null;
 
-    const isValidDate =
-        selectedDate && !isNaN(selectedDate.getTime());
-
-    const displayValue = isValidDate
-        ? selectedDate.toLocaleString("es-MX", formatOptions)
+    const displayValue = hasValue
+        ? selectedDate.toLocaleString("es-MX", {
+            ...formatOptions,
+            ...(mode === "date" && { timeStyle: undefined }),
+            ...(mode === "time" && { dateStyle: undefined }),
+        })
         : "";
 
     const openPicker = () => {
         if (!isEditable) return;
 
-        const initialDate = isValidDate
-            ? selectedDate
-            : new Date();
+        const initialDate = selectedDate ?? new Date();
 
         setTempDate(initialDate);
 
@@ -156,6 +224,10 @@ export default function DateTimeInput({
         }
 
         setVisible(true);
+    };
+
+    const emitDate = (date) => {
+        handleChange(formatDateValue(date, mode));
     };
 
     const handleDateChange = (event, selected) => {
@@ -181,9 +253,9 @@ export default function DateTimeInput({
                     0
                 );
 
-                handleChange(finalDate.getTime());
+                emitDate(finalDate);
             } else {
-                handleChange(selected.getTime());
+                emitDate(selected);
             }
 
             setVisible(false);
@@ -196,20 +268,21 @@ export default function DateTimeInput({
     const confirmDate = () => {
         if (!tempDate) return;
 
-        handleChange(tempDate.getTime());
+        emitDate(tempDate);
         setVisible(false);
     };
 
     const handleWebChange = (event) => {
-        const date = parseWebDate(
-            event.target.value,
-            mode,
-            selectedDate
+        const date = parseDateValue(
+            mode === "datetime"
+                ? event.target.value.replace("T", " ")
+                : event.target.value,
+            mode
         );
 
-        if (!date || isNaN(date.getTime())) return;
+        if (!date) return;
 
-        handleChange(date.getTime());
+        emitDate(date);
     };
 
     const clearDate = () => {
@@ -234,19 +307,15 @@ export default function DateTimeInput({
 
         container: {
             minHeight: heights[height] ?? heights.md,
-
             borderWidth: theme.thicknesses.xs,
             borderColor: formError
                 ? theme.colors.error
                 : theme.colors.border,
-
             borderRadius: theme.radius[radius] ?? theme.radius.md,
             backgroundColor: bgColor ?? theme.colors.surface,
-
             flexDirection: "row",
             alignItems: "center",
             paddingHorizontal: 16,
-
             opacity: isEditable ? 1 : 0.6,
         },
 
@@ -279,14 +348,6 @@ export default function DateTimeInput({
             color: "#9AA9BA",
         },
 
-        rightButton: {
-            width: 40,
-            height: 40,
-            alignItems: "center",
-            justifyContent: "center",
-            marginLeft: 8,
-        },
-
         error: {
             marginTop: 6,
             marginLeft: 4,
@@ -300,15 +361,12 @@ export default function DateTimeInput({
         width: "100%",
         minWidth: 0,
         height: heights[height] ?? heights.md,
-
         border: "none",
         outline: "none",
         backgroundColor: "transparent",
-
         color: theme.colors.text.text,
         fontSize: theme.text.baseSize,
         fontFamily: theme.text.fonts.regular,
-
         padding: 0,
         opacity: isEditable ? 1 : 0.6,
     };
@@ -341,24 +399,19 @@ export default function DateTimeInput({
                                 ? "time"
                                 : "datetime-local",
 
-                        value: formatWebDate(
-                            isValidDate ? selectedDate : null,
-                            mode
-                        ),
+                        value: formatWebValue(selectedDate, mode),
 
                         min: minimumDate
-                            ? formatWebDate(new Date(minimumDate), mode)
+                            ? formatWebValue(toDate(minimumDate, mode), mode)
                             : undefined,
 
                         max: maximumDate
-                            ? formatWebDate(new Date(maximumDate), mode)
+                            ? formatWebValue(toDate(maximumDate, mode), mode)
                             : undefined,
 
                         disabled: !isEditable,
                         required,
-
                         onChange: handleWebChange,
-
                         style: webInputStyle,
                     })
                 ) : (
@@ -379,7 +432,7 @@ export default function DateTimeInput({
                     </Pressable>
                 )}
 
-                {isValidDate && isEditable && (
+                {hasValue && isEditable && (
                     <Pressable
                         onPress={clearDate}
                         style={styles.clearButton}
