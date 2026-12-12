@@ -20,7 +20,7 @@ import {
     isValidTimestamp,
     timestampToDate,
     formatDate,
-} from "services/date";
+} from "services/datetime";
 
 const WEEKDAYS = [
     { label: "Lunes", value: 0 },

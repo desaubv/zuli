@@ -6,12 +6,13 @@ import Button from "components/ui/Button";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
+import NotificationService from "services/notifications/notificationService";
 const { useTheme } = require("theme/useTheme");
 
 export default function HomeScreen() {
     const { theme } = useTheme();
 
-    const [ modal, setModal ] = useState(false);
+    const [modal, setModal] = useState(false);
 
     useEffect(() => {
         // router.replace("/notebooks")
@@ -25,12 +26,11 @@ export default function HomeScreen() {
     });
 
     const notification = async () => {
-        setModal(true);
-        // await NotificationService.scheduleInSeconds(
-        //     "Recordatorio",
-        //     "No olvides revisar tus pendientes.",
-        //     10
-        // );
+        const n = await NotificationService.createOnceNotification({
+            title: "Llamar al cliente",
+            body: "Confirmar entrega del pedido",
+            time: "11:44:00",
+        });
     }
 
     return (
@@ -47,9 +47,9 @@ export default function HomeScreen() {
             <Text>
                 Bienvenido a mi aplicación.
             </Text>
-           <Text
-            variant="secondary"
-           >
+            <Text
+                variant="secondary"
+            >
                 Bienvenido a mi aplicación.
             </Text>
 

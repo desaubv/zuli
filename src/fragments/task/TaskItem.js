@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     TouchableOpacity,
     View,
@@ -13,7 +13,7 @@ import { useRouter } from "expo-router";
 import { Circle, CircleCheckBig } from "lucide-react-native";
 import Text from "components/Text/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { dateToRelativeString } from "services/datetime";
+import { dateToRelativeString, toDate } from "services/datetime";
 import TaskRepository from "database/repositories/task";
 import ModalConfirm from "components/modal/ModalConfirm";
 
@@ -39,7 +39,16 @@ const TaskItem = ({
 
     const customColor = color ?? theme.colors.background;
     const isMobile = width < 768;
-    const now = Date.now();
+
+    const [now, setNow] = useState(Date.now());
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setNow(Date.now());
+        }, 10000);
+
+        return () => clearInterval(interval);
+    }, []);
 
     const handleDelete = async () => {
         const result = await TaskRepository.deleteTask(id_task);
@@ -51,6 +60,15 @@ const TaskItem = ({
         const result = await TaskRepository.updateProgressTask(id_task, !done);
         onSuccess();
     };
+
+    const getDuedateTimestamp = () => {
+        try {
+            const timestamp = toDate(due_date).getTime();
+            return timestamp;
+        }catch(err) {
+            return false;
+        }
+    }
 
     const styles = StyleSheet.create({
         button: {
@@ -102,7 +120,7 @@ const TaskItem = ({
             textAlign: "end",
             fontSize: theme.text.smallSize,
             width: "100%",
-            color: now > task.due_date && !done ? "red" : undefined,
+            color: now > getDuedateTimestamp() && !done ? "red" : undefined,
 
             position: "absolute",
             // marginTop: theme.text.smallSize + theme.spacing.xl,

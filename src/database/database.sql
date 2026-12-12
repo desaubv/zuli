@@ -44,21 +44,26 @@ CREATE TABLE IF NOT EXISTS recurring_date (
 ---------------------------------------------------
 ---                notification                 ---
 ---------------------------------------------------
-CREATE TABLE IF NOT EXISTS notification ( 
-	id_notification      INTEGER NOT NULL  PRIMARY KEY  ,
-	id_recurring_date    INTEGER     ,
-	service_id           TEXT NOT NULL    ,
-	title                TEXT NOT NULL DEFAULT 'Notificación sin título'   ,
-	body                 TEXT     ,
-	type                 TEXT NOT NULL DEFAULT 'simple'   ,
-	route                TEXT     ,
-	data                 TEXT     ,
-	actions              TEXT     ,
-	enabled              INTEGER NOT NULL DEFAULT 1   ,
-	created_at           TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP   ,
-	updated_at           TEXT     ,
+CREATE TABLE IF NOT EXISTS notification (
+	id_notification      INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+	id_recurring_date    INTEGER,
+	service_id           TEXT NOT NULL DEFAULT '[]',
+	title                TEXT NOT NULL DEFAULT 'Notificación sin título',
+	body                 TEXT,
+	type                 TEXT NOT NULL DEFAULT 'simple',
+	route                TEXT,
+	data                 TEXT,
+	actions              TEXT,
+	enabled              INTEGER NOT NULL DEFAULT 1,
+	execution_count      INTEGER NOT NULL DEFAULT 0,
+	eval_index           INTEGER NOT NULL DEFAULT 0,
+	last_scheduled_at    INTEGER,
+	created_at           TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at           TEXT,
+	CHECK ( type IN ('simple', 'redirect', 'action') ),
 	FOREIGN KEY ( id_recurring_date ) REFERENCES recurring_date( id_recurring_date ) ON DELETE CASCADE ON UPDATE CASCADE
- );
+);
+
 
 ---------------------------------------------------
 ---           notification_execution            ---
@@ -115,27 +120,12 @@ CREATE TABLE IF NOT EXISTS task (
 	id_notification      INTEGER     ,
 	created_at           DATETIME     ,
 	updated_at           DATETIME     ,
-	FOREIGN KEY ( id_task_group ) REFERENCES task_group( id_task_group ) ON DELETE CASCADE ON UPDATE CASCADE,
-	FOREIGN KEY ( id_notification ) REFERENCES notification( id_notification ) ON DELETE CASCADE ON UPDATE CASCADE
+	FOREIGN KEY ( id_task_group )
+		REFERENCES task_group( id_task_group ) 
+		ON DELETE CASCADE 
+		ON UPDATE CASCADE,
+	FOREIGN KEY (id_notification)
+		REFERENCES notification(id_notification)
+		ON DELETE SET NULL
+		ON UPDATE CASCADE
  );
-
-CREATE INDEX IF NOT EXISTS idx_recurring_date_time
-ON recurring_date_time(id_recurring_date);
-
-CREATE INDEX IF NOT EXISTS idx_notification_execution_notification
-ON notification_execution(id_notification);
-
-CREATE INDEX IF NOT EXISTS idx_notification_execution_status
-ON notification_execution(status);
-
-CREATE INDEX IF NOT EXISTS idx_notification_execution_date
-ON notification_execution(scheduled_at);
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_notification_execution_unique
-ON notification_execution(id_notification, scheduled_at);
-
-CREATE INDEX IF NOT EXISTS idx_notification_enabled
-ON notification(enabled);
-
-CREATE INDEX IF NOT EXISTS idx_notification_service
-ON notification(service_id);

@@ -56,9 +56,7 @@ function timestampToDate(timestamp, options = {}) {
     return date;
 };
 
-
 const dateToRelativeString = (date) => {
-    console.log(date);
     const target = toDate(date);
     const now = new Date();
     

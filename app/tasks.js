@@ -451,7 +451,7 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
     const { theme } = useTheme();
 
     const handleSubmit = async (values) => {
-        const { content, due_date } = values;
+        const { content, due_date } = values;        
 
         try {
             const result = await TaskRepository.createTask(idGroup, content, due_date);
