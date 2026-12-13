@@ -1,5 +1,6 @@
+import Text from "components/Text/Text";
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
 
 export default function Line({
     width = "100%",
@@ -18,8 +19,6 @@ export default function Line({
 }) {
     const styles = StyleSheet.create({
         container: {
-
-
             flexDirection: "row",
             alignItems: "center",
         },

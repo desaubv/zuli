@@ -25,7 +25,13 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notifications/notification-icon.png",
+          "color": "#087E8B"
+        }
+      ],
       "expo-font",
       "expo-sqlite",
       "expo-asset",

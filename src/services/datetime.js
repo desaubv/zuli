@@ -244,8 +244,6 @@ function dateToString(date, format = "YYYY-MM-DD HH:mm:ss") {
     );
 }
 
-
-
 export {
     getNow,
     isDateObject,

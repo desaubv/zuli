@@ -1,5 +1,13 @@
 import { getDatabase } from "database/database";
+import { dateToString, timestampToDate } from "services/datetime";
 import NotificationService from "services/notifications/notificationService";
+import LocalStorage from "services/storage/LocalStorage";
+
+
+function makeTitle(notifyBefore = 0) {
+    if (notifyBefore == 0) return "La tarea ha expirado";
+    return `La tarea expirará en ${notifyBefore} minutos`;
+}
 
 async function createTask(idGroup, content, dueDate = null) {
     const db = await getDatabase();
@@ -19,11 +27,19 @@ async function createTask(idGroup, content, dueDate = null) {
     `, [idGroup, content, dueDate, now, now]);
 
     if (dueDate) {
-        const [date, time] = dueDate.split(" ");
+        const config = await LocalStorage.getConfig();
+        const notifyBefore = config.tasks?.notifyBefore || 0;
+
+        const dateObj = new Date(dueDate);
+        dateObj.setMinutes(dateObj.getMinutes() - notifyBefore);
+
+        const date = dateToString(dateObj, "YYYY-MM-DD");
+        const time = dateToString(dateObj, "HH:mm:ss");
+
         const now = Date.now();
 
         const newNotification = await NotificationService.createOnceNotification({
-            title: "La tarea ha expirado",
+            title: makeTitle(notifyBefore),
             body: content,
             route: "/tasks",
 
@@ -95,18 +111,26 @@ async function updateProgressTask(id, done) {
                 } catch (error) {
                     console.log(error);
                 }
-            }            
+            }
         } else {
-            const [date, time] = task.due_date.split(" ");
+            const config = await LocalStorage.getConfig();
+            const notifyBefore = config.tasks?.notifyBefore || 0;
+
+            const dateObj = new Date(task.due_date);
+            dateObj.setMinutes(dateObj.getMinutes() - notifyBefore);
+
+            const date = dateToString(dateObj, "YYYY-MM-DD");
+            const time = dateToString(dateObj, "HH:mm:ss");
+
             const newNotification = await NotificationService.createOnceNotification({
-                title: "La tarea ha expirado",
+                title: makeTitle(notifyBefore),
                 body: task.content,
                 route: "/tasks",
-                
+
                 date: date,
                 time: time
             });
-            
+
             const result = await db.runAsync(
                 `UPDATE task
                 SET 
@@ -117,11 +141,11 @@ async function updateProgressTask(id, done) {
                     id_task = ?`,
                 [done, newNotification, now, id]
             );
-            
+
             return result;
         }
     }
-    
+
     const result = await db.runAsync(
         `UPDATE task
         SET 

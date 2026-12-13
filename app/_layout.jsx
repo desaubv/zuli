@@ -2,12 +2,24 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, AppState, View } from "react-native";
 import { useRouter } from "expo-router";
 
-import MainLayout from "components/layout/MainLayout";
-
 import NotificationService from "services/notifications/notificationService";
 import { initializeDatabase } from "database/migrations";
 import { ThemeProvider } from "theme/themeProvider";
+import { Stack } from "expo-router";
 
+import { NavigationItem } from "components/navigation/NavigationBar";
+import AppLayout from "components/layout/AppLayout";
+
+import {
+    House,
+    CircleCheck,
+    Calendar,
+    UserGroup,
+    Pill,
+    Notebook,
+    Bolt
+} from "lucide-react-native";
+import { useTheme } from "theme/useTheme";
 import {
     Outfit_100Thin,
     Outfit_400Regular,
@@ -19,6 +31,75 @@ import {
 } from "@expo-google-fonts/outfit";
 import { GoogleSansCode_400Regular } from "@expo-google-fonts/google-sans-code";
 import { DMMono_400Regular } from "@expo-google-fonts/dm-mono";
+
+function RenderLayout() {
+    const { theme } = useTheme();
+
+    return (
+        <AppLayout
+            navigation={
+                <>
+                    <NavigationItem
+                        label="Inicio"
+                        href="/"
+                        icon={House}
+                        disabled
+                    />
+
+                    <NavigationItem
+                        label="Cuadernos"
+                        href="/notebooks"
+                        icon={Notebook}
+                    />
+
+                    <NavigationItem
+                        label="Tareas"
+                        href="/tasks"
+                        icon={CircleCheck}
+                    />
+
+                    <NavigationItem
+                        label="Calendario"
+                        href="/calendar"
+                        icon={Calendar}
+                        disabled
+                    />
+
+                    <NavigationItem
+                        label="Reuniones"
+                        href="/meetings"
+                        icon={UserGroup}
+                        disabled
+                    />
+
+                    <NavigationItem
+                        label="Medicamentos"
+                        href="/medications"
+                        icon={Pill}
+                        disabled
+                    />
+
+                    <NavigationItem
+                        label="Preferencias"
+                        href="/preferences"
+                        icon={Bolt}
+                    />
+                </>
+            }
+        >
+            <Stack
+                screenOptions={{
+                    animation: "none", // None
+                    headerShown: false,
+                    contentStyle: {
+                        backgroundColor: theme.colors.background
+                    }
+                }}
+            />
+
+        </AppLayout>
+    );
+}
 
 export default function RootLayout() {
     const [ready, setReady] = useState(false);
@@ -84,7 +165,7 @@ export default function RootLayout() {
 
     return (
         <ThemeProvider>
-            <MainLayout />
+            <RenderLayout />
         </ThemeProvider>
     );
 }

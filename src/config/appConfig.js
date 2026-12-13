@@ -1,8 +1,8 @@
 export const DEFAULT_CONFIG = {
     theme: "light",
-    fontSize: "normal",
-    highContrast: false,
-    simplifiedMode: false,
+    tasks: {
+        notifyBefore: 0
+    }
 };
 
-export const CONFIG_KEY = "@joby:app-config";
+export const CONFIG_KEY = "@zuli:app-config";

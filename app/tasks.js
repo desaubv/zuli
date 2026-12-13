@@ -22,6 +22,7 @@ import { isEmpty } from 'services/utilities';
 import { useTheme } from 'theme/useTheme';
 import * as Haptics from 'expo-haptics';
 import ModalConfirm from 'components/modal/ModalConfirm';
+import LocalStorage from 'services/storage/LocalStorage';
 
 const TaskScreen = () => {
     const { width, height } = useWindowDimensions();
@@ -446,12 +447,26 @@ const EditTaskGroupForm = ({
     );
 };
 
-
 const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose }) => {
+    const { width, height } = useWindowDimensions();
+    const insets = useSafeAreaInsets();
     const { theme } = useTheme();
 
+    const isMobile = width < 768;
+
+    const [preferences, setPreferences] = useState({});
+    useEffect(() => {
+        const getReferences = async () => {
+            const config = await LocalStorage.getConfig();
+
+            setPreferences(config.tasks);
+        }
+
+        getReferences();
+    }, [idGroup]);
+
     const handleSubmit = async (values) => {
-        const { content, due_date } = values;        
+        const { content, due_date } = values;
 
         try {
             const result = await TaskRepository.createTask(idGroup, content, due_date);
@@ -473,9 +488,33 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
         onSubmit: handleSubmit,
     });
 
+    const [showError, setShowError] = useState(false);
+    useEffect(() => {
+        const doNeedShowError = () => {
+            const dueDate = form?.values?.due_date;
+            if (isEmpty(dueDate)) return setShowError(false);
+
+            const notifyBefore = preferences.notifyBefore || 0;
+            const now = new Date();
+            
+            const date = new Date(dueDate);
+            date.setMinutes(date.getMinutes() - notifyBefore);
+            
+            setShowError(date <= now);
+        }
+
+        doNeedShowError();
+
+    }, [form?.values?.due_date]);
+
     const handleClose = () => {
         form.reset();
         onClose();
+    }
+
+    const getAuxText = () => {
+        if (!preferences?.notifyBefore) return "Se enviará una notificación a la hora seleccionada. Puedes modificar este margen en Preferencias.";
+        return `Se enviará una notificación ${preferences?.notifyBefore} minutos antes de la hora seleccionada. Puedes modificar este margen en Preferencias.`;
     }
 
     const styles = StyleSheet.create({
@@ -486,13 +525,29 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
 
         input: {
             marginBottom: theme.spacing.sm
+        },
+
+
+        auxText: {
+            width: "100%",
+            textAlign: "start",
+            fontSize: isMobile ? theme.text.smallSize : 14,
+            color: theme.colors.text.secondary,
+            fontFamily: theme.text.fonts.regular,
+        },
+
+        warning: {
+            width: "100%",
+            textAlign: "start",
+            color: theme.colors.error,
+            fontFamily: theme.text.fonts.semibold,
         }
     });
 
     return (
         <Modal
             isOpen={(!isEmpty(idGroup)) && (modalOpened)}
-            title={"Crear nueva tarea " + idGroup}
+            title="Crear nueva tarea"
             setIsOpen={setModalOpened}
             onClose={handleClose}
         >
@@ -521,6 +576,12 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
 
                     style={styles.input}
                 />
+
+                <Text variant="secondary" style={styles.auxText}>{getAuxText()}</Text>
+
+                {
+                    showError && <Text style={styles.warning}>Atención, el tiempo de anticipación seleccionado ya transcurrió. No se enviará una notificación para esta tarea.</Text>
+                }
 
                 <Button
                     style={{ marginTop: theme.spacing.lg }}
