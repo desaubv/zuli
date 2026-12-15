@@ -20,7 +20,7 @@ export default function HomeScreen() {
     const [modal, setModal] = useState(false);
 
     useEffect(() => {
-       // router.replace("/notebooks");
+       router.replace("/notebooks");
     }, []);
 
     const styles = StyleSheet.create({
