@@ -1,6 +1,6 @@
 import Line from 'components/layout/Line';
 import Text from 'components/Text/Text';
-import NoteRepository from 'database/repositories/note';
+import { NoteController } from 'controllers/note.controller';
 import { router } from 'expo-router';
 import { FilePlus } from 'lucide-react-native';
 import React from 'react';
@@ -17,9 +17,9 @@ const NewNoteItem = ({idNotebook}) => {
 
     const handleCreate = async() => {
         try{
-            const result = await NoteRepository.createEmptyNote(idNotebook);
+            const result = await NoteController.create(idNotebook);            
             router.push({
-                pathname: "/notebooks/"+result.lastInsertRowId,
+                pathname: "/notebooks/"+result.id_note,
                 params: {
                     edit: true
                 }

@@ -1,10 +1,4 @@
-import Text from 'components/Text/Text';
-import Button from 'components/ui/Button';
-import NoteRepository from 'database/repositories/note';
-import { router, useLocalSearchParams } from 'expo-router';
-import { Bold, BookOpen, ChevronLeft, Code, Eye, FileBraces, Heading1, Heading2, Heading3, Info, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
 import React, { useEffect, useState, useRef } from 'react';
-import Markdown from 'react-native-markdown-display';
 import {
     View,
     TextInput,
@@ -15,11 +9,19 @@ import {
     ScrollView,
     Keyboard,
 } from 'react-native';
-import { formatDate } from 'services/datetime';
+import { router, useLocalSearchParams } from 'expo-router';
 
-import { useTheme } from 'theme/useTheme';
-import Line from 'components/layout/Line';
+import Markdown from 'react-native-markdown-display';
 import Modal from 'components/modal/Modal';
+import Button from 'components/ui/Button';
+import Line from 'components/layout/Line';
+import Text from 'components/Text/Text';
+
+import { NoteController } from 'controllers/note.controller';
+import { dateToRelativeString } from 'services/datetime';
+import { useTheme } from 'theme/useTheme';
+
+import { Bold, BookOpen, ChevronLeft, Code, FileBraces, Heading1, Heading2, Heading3, Info, Italic, Link, List, ListOrdered, Minus, Pencil, Quote, Strikethrough, Table } from 'lucide-react-native';
 
 const Note = () => {
     const { edit, id_note } = useLocalSearchParams();
@@ -75,7 +77,8 @@ const Note = () => {
     // Cargar nota
     useEffect(() => {
         const getNote = async () => {
-            const result = await NoteRepository.getNoteById(id_note);
+            // const result = await NoteRepository.getNoteById(id_note);
+            const result = await NoteController.findById(id_note);
 
             noteRef.current = result;
             setNote(result);
@@ -97,6 +100,8 @@ const Note = () => {
 
     // Actualizar nota localmente
     const handleChange = (property, value) => {
+        if (!noteRef.current) return;
+
         const updatedNote = {
             ...noteRef.current,
             [property]: value,
@@ -164,7 +169,7 @@ const Note = () => {
 
         const revision = revisionRef.current;
 
-        await NoteRepository.updateNoteById(
+        await NoteController.update(
             id_note,
             currentNote.title,
             currentNote.content
@@ -175,9 +180,7 @@ const Note = () => {
             setIsDirty(false);
 
             // Actualizar fecha local
-            const updated_at = new Date().toISOString()
-                .replace('T', ' ')
-                .slice(0, 19);
+            const updated_at = Date.now();
 
             const updatedNote = {
                 ...noteRef.current,
@@ -512,13 +515,14 @@ const Note = () => {
                             editMode ? (
                                 <TextInput
                                     style={styles.titleInput}
-                                    value={note.title}
+                                    defaultValue={note.title ?? ""}
                                     onChangeText={(value) =>
                                         handleChange('title', value)
                                     }
                                     placeholder="Sin título"
                                     placeholderTextColor={theme.colors.text.secondary}
                                     maxLength={150}
+                                    multiline={false}
                                 />
                             ) : (
                                 <Text style={styles.titleInput}>{note.title || "Sin título"}</Text>
@@ -584,7 +588,7 @@ const Note = () => {
                         <Text style={styles.counter}>
                             {isDirty
                                 ? 'Cambios pendientes...'
-                                : `Última actualización: ${formatDate(note.updated_at)}`}
+                                : `Última actualización: ${dateToRelativeString(note.updated_at)}`}
                         </Text>
 
                         <Text style={styles.counter}>
@@ -597,7 +601,7 @@ const Note = () => {
     ) : null;
 
     function ToolBar() {
-        const [ modalOpen, setModalOpen ] = useState(false);
+        const [modalOpen, setModalOpen] = useState(false);
 
         const modalStyle = StyleSheet.create({
             modal: {
@@ -611,7 +615,7 @@ const Note = () => {
                 width: "100%",
                 flexDirection: "row",
                 flexWrap: "wrap",
-                
+
                 justifyContent: "space-between",
                 marginTop: theme.spacing.sm,
             },
@@ -621,7 +625,7 @@ const Note = () => {
                 flexDirection: "row",
                 justifyContent: "space-between",
                 alignItems: "flex-start",
-                
+
                 paddingVertical: theme.spacing.xs,
             }
         })
@@ -787,73 +791,73 @@ const Note = () => {
                     modalStyle={modalStyle.modal}
                 >
                     <View style={modalStyle.container}>
-                        
+
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + B</Text>
-                                <Text style={{ width: "50%" }}>Negrita</Text>
+                            <Text font="bold">Ctrl + B</Text>
+                            <Text style={{ width: "50%" }}>Negrita</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + 1</Text>
-                                <Text style={{ width: "50%" }}>Titulo 1</Text>
+                            <Text font="bold">Ctrl + 1</Text>
+                            <Text style={{ width: "50%" }}>Titulo 1</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + I</Text>
-                                <Text style={{ width: "50%" }}>Cursiva</Text>
+                            <Text font="bold">Ctrl + I</Text>
+                            <Text style={{ width: "50%" }}>Cursiva</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + 2</Text>
-                                <Text style={{ width: "50%" }}>Subtitulo 2</Text>
+                            <Text font="bold">Ctrl + 2</Text>
+                            <Text style={{ width: "50%" }}>Subtitulo 2</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + S</Text>
-                                <Text style={{ width: "50%" }}>Subrayado</Text>
+                            <Text font="bold">Ctrl + S</Text>
+                            <Text style={{ width: "50%" }}>Subrayado</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + 3</Text>
-                                <Text style={{ width: "50%" }}>Subtitulo 3</Text>
+                            <Text font="bold">Ctrl + 3</Text>
+                            <Text style={{ width: "50%" }}>Subtitulo 3</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + Q</Text>
-                                <Text style={{ width: "50%" }}>Cita</Text>
+                            <Text font="bold">Ctrl + Q</Text>
+                            <Text style={{ width: "50%" }}>Cita</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + 7</Text>
-                                <Text style={{ width: "50%" }}>Lista desordenada</Text>
+                            <Text font="bold">Ctrl + 7</Text>
+                            <Text style={{ width: "50%" }}>Lista desordenada</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + Shift + C</Text>
-                                <Text style={{ width: "50%" }}>Código en linea</Text>
+                            <Text font="bold">Ctrl + Shift + C</Text>
+                            <Text style={{ width: "50%" }}>Código en linea</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + 8</Text>
-                                <Text style={{ width: "50%" }}>Lista ordenada</Text>
+                            <Text font="bold">Ctrl + 8</Text>
+                            <Text style={{ width: "50%" }}>Lista ordenada</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + Alt + C</Text>
-                                <Text style={{ width: "50%" }}>Bloque de código</Text>
+                            <Text font="bold">Ctrl + Alt + C</Text>
+                            <Text style={{ width: "50%" }}>Bloque de código</Text>
                         </View>
 
                         <View style={[modalStyle.row]}>
-                                <Text font="bold">Ctrl + K</Text>
-                                <Text style={{ width: "50%" }}>Enlace</Text>
+                            <Text font="bold">Ctrl + K</Text>
+                            <Text style={{ width: "50%" }}>Enlace</Text>
                         </View>
 
                         <View style={[modalStyle.row, { gap: 15, width: "90%" }]}>
-                                <Text font="bold">Ctrl + E</Text>
-                                <Text style={{ width: "75%" }}>Alternar modo edicion/visualización</Text>
+                            <Text font="bold">Ctrl + E</Text>
+                            <Text style={{ width: "75%" }}>Alternar modo edicion/visualización</Text>
                         </View>
-                        
+
                     </View>
                 </Modal>
             </View>

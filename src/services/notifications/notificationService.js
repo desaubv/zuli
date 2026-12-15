@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
-import NotificationRepository from "repositories/notification";
-import RecurringDateRepository from "repositories/recurring_date";
-import RecurringDateTimeRepository from "repositories/recurring_date_time";
+import NotificationRepository from "databaseOLD/repositories/notification";
+import RecurringDateRepository from "databaseOLD/repositories/recurring_date";
+import RecurringDateTimeRepository from "databaseOLD/repositories/recurring_date_time";
 import { computeNextOccurrences } from "./recurrenceEngine";
 import notificationActions from "./notificationActions";
 import {

@@ -1,16 +1,18 @@
 import Line from 'components/layout/Line';
 import ModalConfirm from 'components/modal/ModalConfirm';
 import Text from 'components/Text/Text';
-import NoteRepository from 'database/repositories/note';
+import NoteRepository from 'databaseOLD/repositories/note';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { formatDate } from 'services/datetime';
+import { dateToRelativeString, formatDate } from 'services/datetime';
 import { useTheme } from 'theme/useTheme';
 import * as Haptics from 'expo-haptics';
+import { NoteController } from 'controllers/note.controller';
 
-const NoteItem = ({ note, getNotebooks }) => {
+
+const NoteItem = ({ note, getNotebooks }) => {    
     const { theme } = useTheme();
     const { width, height } = useWindowDimensions();
     const insets = useSafeAreaInsets();
@@ -37,7 +39,8 @@ const NoteItem = ({ note, getNotebooks }) => {
     }
 
     const handleDelete = async () => {
-        const result = await NoteRepository.deleteNote(note.id_note);
+        // const result = await NoteRepository.deleteNote(note.id_note);
+        const result = await NoteController.delete(note.id_note);
         setConfirm(false);
         getNotebooks();
     }
@@ -101,7 +104,7 @@ const NoteItem = ({ note, getNotebooks }) => {
                 </Text>
 
                 <View style={styles.footer}>
-                    <Text variant="secondary" style={{ alignSelf: "end", fontSize: 12 }}>{formatDate(note.updated_at)}</Text>
+                    <Text variant="secondary" style={{ alignSelf: "end", fontSize: 12 }}>{dateToRelativeString(note.updated_at)}</Text>
                 </View>
             </TouchableOpacity>
             <ModalConfirm

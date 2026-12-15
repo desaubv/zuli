@@ -14,7 +14,7 @@ import { Circle, CircleCheckBig } from "lucide-react-native";
 import Text from "components/Text/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dateToRelativeString, toDate } from "services/datetime";
-import TaskRepository from "database/repositories/task";
+import TaskRepository from "databaseOLD/repositories/task";
 import ModalConfirm from "components/modal/ModalConfirm";
 
 const TaskItem = ({

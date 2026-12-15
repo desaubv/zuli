@@ -4,15 +4,21 @@
             "app/*": ["./app/*"],
             "assets/*": ["./assets/*"],
             "constants/*": ["./constants/*"],
+
             "components/*": ["./src/components/*"],
             "fragments/*": ["./src/fragments/*"],
             "screens/*": ["./src/screens/*"],
-            "services/*": ["./src/services/*"],
+
             "notifications/*": ["./src/services/notifications/*"],
-            "database/*": ["./src/database/*"],
-            "db/*": ["./src/database/*"],
+            "services/*": ["./src/services/*"],
+            
             "repositories/*": ["./src/database/repositories/*"],
-            "theme/*": ["./theme/*"]
+            "controllers/*": ["./src/database/controllers/*"],
+            "schemas/*": ["./src/database/schemas/*"],
+            "database/*": ["./src/database/*"],
+            "databaseOLD/*": ["./src/old_database/*"],
+
+            "theme/*": ["./theme/*"],
         }
     },
     "exclude": [

@@ -1,17 +1,17 @@
 import { getDatabase } from "database/database";
 
 
-async function insertNotebook(title, color, icon) {
-    const db = await getDatabase();
-    const now = Date.now();
-    const result = await db.runAsync(
-        `INSERT INTO "notebook" (title, color, icon, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?);`,
-        [title, color, icon, now, now]
-    );
+// async function insertNotebook(title, color, icon) {
+//     const db = await getDatabase();
+//     const now = Date.now();
+//     const result = await db.runAsync(
+//         `INSERT INTO "notebook" (title, color, icon, created_at, updated_at)
+//         VALUES (?, ?, ?, ?, ?);`,
+//         [title, color, icon, now, now]
+//     );
 
-    return result;
-}
+//     return result;
+// }
 
 async function getNotebooks() {
     const db = await getDatabase();
@@ -46,19 +46,19 @@ async function deleteNotebook(id) {
     return result;
 }
 
-async function updateNotebook(id, title, color, icon) {
-    const db = await getDatabase();
+// async function updateNotebook(id, title, color, icon) {
+//     const db = await getDatabase();
 
-    const now = Date.now();
-    const result = await db.runAsync(
-        `UPDATE notebook
-        SET title = ?, color = ?, icon = ?, updated_at = ?
-        WHERE id_notebook = ?`,
-        [title, color, icon, now, id]
-    );
+//     const now = Date.now();
+//     const result = await db.runAsync(
+//         `UPDATE notebook
+//         SET title = ?, color = ?, icon = ?, updated_at = ?
+//         WHERE id_notebook = ?`,
+//         [title, color, icon, now, id]
+//     );
 
-    return result;
-}
+//     return result;
+// }
 
 const NotebookRepository = {
     insertNotebook,

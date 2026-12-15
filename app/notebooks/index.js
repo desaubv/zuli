@@ -1,22 +1,26 @@
-import ColorPicker from "components/form/ColorPicker";
-import Form from "components/form/Form";
-import IconPicker from "components/form/IconPicker";
-import Input from "components/form/Input";
-import useForm from "components/form/useForm";
-import AppContainer from "components/layout/AppContainer";
-import Modal from "components/modal/Modal";
-import ModalConfirm from "components/modal/ModalConfirm";
-import Text from "components/Text/Text";
-import Title from "components/Text/Title";
-import Button from "components/ui/Button";
-import NotebookRepository from "database/repositories/notebook";
-import NotebookListItem from "fragments/notebook/NotebookListItem";
-import { BookPlus, BookUser } from "lucide-react-native";
 import { useState } from "react";
 import { View, StyleSheet, useWindowDimensions, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import NotebookListItem from "fragments/notebook/NotebookListItem";
+
+import AppContainer from "components/layout/AppContainer";
+import ModalConfirm from "components/modal/ModalConfirm";
+import ColorPicker from "components/form/ColorPicker";
+import IconPicker from "components/form/IconPicker";
+import useForm from "components/form/useForm";
+import Form from "components/form/Form";
+import Input from "components/form/Input";
+import Modal from "components/modal/Modal";
+import Text from "components/Text/Text";
+import Title from "components/Text/Title";
+import Button from "components/ui/Button";
+
 import * as Haptics from 'expo-haptics';
 import { useTheme } from "theme/useTheme";
+
+import { BookPlus, BookUser } from "lucide-react-native";
+import { NotebookController } from "controllers/notebook.controller";
 
 export default function NotesScreen() {
     const { theme } = useTheme();
@@ -31,13 +35,14 @@ export default function NotesScreen() {
     const getNotebooks = async () => {
         setSelectedNotebook(null);
 
-        const result = await NotebookRepository.getNotebooks();
-        const data = result.map((nb) => {
+        const results = await NotebookController.findAll();
+        const data = results.map((nb) => {           
             return {
                 ...nb,
                 notes: JSON.parse(nb.notes)
             }
-        })
+        });
+        
         setNotebooks(data);
     }
 
@@ -143,7 +148,9 @@ const NewNoteForm = ({ modalOpened, setModalOpened, onSuccess }) => {
         const { title, color, icon } = values;
 
         try {
-            const result = await NotebookRepository.insertNotebook(title, color, icon);
+            //const result = await NotebookRepository.insertNotebook(title, color, icon);
+            const result = await NotebookController.create(title, color, icon);
+
             setModalOpened(false);
             onSuccess();
             form.reset();
@@ -233,7 +240,7 @@ const EditNotebookModal = ({ notebook, modalOpened, onSuccess, onClose }) => {
     const [confirm, setConfirm] = useState(false);
 
     const handleDelete = async () => {
-        const result = await NotebookRepository.deleteNotebook(notebook.id_notebook);
+        const result = await NotebookController.delete(notebook.id_notebook);
         onSuccess();
     }
 
@@ -241,7 +248,7 @@ const EditNotebookModal = ({ notebook, modalOpened, onSuccess, onClose }) => {
         const { title, color, icon } = values;
 
         try {
-            const result = await NotebookRepository.updateNotebook(notebook.id_notebook, title, color, icon);
+            const result = await NotebookController.update(notebook.id_notebook, title, color, icon);
             onSuccess();
         } catch (err) {
             console.error(err);

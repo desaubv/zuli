@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, AppState, View } from "react-native";
+import { ActivityIndicator, AppState, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import NotificationService from "services/notifications/notificationService";
-import { initializeDatabase } from "database/migrations";
 import { ThemeProvider } from "theme/themeProvider";
 import { Stack } from "expo-router";
 
@@ -31,6 +30,7 @@ import {
 } from "@expo-google-fonts/outfit";
 import { GoogleSansCode_400Regular } from "@expo-google-fonts/google-sans-code";
 import { DMMono_400Regular } from "@expo-google-fonts/dm-mono";
+import { initializeDatabase } from "database/index";
 
 function RenderLayout() {
     const { theme } = useTheme();
@@ -56,6 +56,7 @@ function RenderLayout() {
                         label="Tareas"
                         href="/tasks"
                         icon={CircleCheck}
+                        disabled
                     />
 
                     <NavigationItem
@@ -102,7 +103,6 @@ function RenderLayout() {
 }
 
 export default function RootLayout() {
-    const [ready, setReady] = useState(false);
     const router = useRouter();
 
     const [fontsLoaded] = useFonts({
@@ -119,41 +119,47 @@ export default function RootLayout() {
     })
 
     // DATABASE
+    const [ready, setReady] = useState(false);
+    const [error, setError] = useState(null);
+    
     useEffect(() => {
-        async function initializeDB() {
-            try {
-                await initializeDatabase();
-                setReady(true);
-            } catch (error) {
-                console.error("Error inicializando SQLite:", error);
-            }
-        }
-
-        initializeDB();
+        initializeDatabase()
+            .then(() => setReady(true))
+            .catch((err) => {
+                console.log(err);
+                setError(err);
+            });
     }, []);
+
 
     // NOTIFICATIONS
     useEffect(() => {
-        async function setupNotifications() {
-            await NotificationService.initNotifications({
-                onNavigate: (route, payload) => {
-                    router.push({ pathname: route, params: payload });
-                },
-            });
-        }
+        // async function setupNotifications() {
+        //     await NotificationService.initNotifications({
+        //         onNavigate: (route, payload) => {
+        //             router.push({ pathname: route, params: payload });
+        //         },
+        //     });
+        // }
 
-        setupNotifications();
+        // setupNotifications();
 
-        const subscription = AppState.addEventListener("change", (state) => {
-            if (state === "active") {
-                NotificationService.syncAllNotifications();
-            }
-        });
+        // const subscription = AppState.addEventListener("change", (state) => {
+        //     if (state === "active") {
+        //         NotificationService.syncAllNotifications();
+        //     }
+        // });
 
-        return () => subscription.remove();
+        // return () => subscription.remove();
     }, [router]);
 
-
+    if (error) {
+        return (
+            <View>
+                <Text>Error al iniciar la base de datos</Text>
+            </View>
+        );
+    }
 
     if (!ready || !fontsLoaded) {
         return (
