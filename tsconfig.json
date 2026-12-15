@@ -1,0 +1,30 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "app/*": ["./app/*"],
+      "assets/*": ["./assets/*"],
+      "constants/*": ["./constants/*"],
+      "components/*": ["./src/components/*"],
+      "fragments/*": ["./src/fragments/*"],
+      "screens/*": ["./src/screens/*"],
+      "notifications/*": ["./src/services/notifications/*"],
+      "services/*": ["./src/services/*"],
+      "repositories/*": ["./src/database/repositories/*"],
+      "controllers/*": ["./src/database/controllers/*"],
+      "schemas/*": ["./src/database/schemas/*"],
+      "database/*": ["./src/database/*"],
+      "theme/*": ["./theme/*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}
