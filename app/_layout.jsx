@@ -162,25 +162,25 @@ export default function RootLayout() {
     }, []);
 
     // NOTIFICATIONS
-    useEffect(() => {
-        // async function setupNotifications() {
-        //     await NotificationService.initNotifications({
-        //         onNavigate: (route, payload) => {
-        //             router.push({ pathname: route, params: payload });
-        //         },
-        //     });
-        // }
+    // useEffect(() => {
+    //     async function setupNotifications() {
+    //         await NotificationService.initNotifications({
+    //             onNavigate: (route, payload) => {
+    //                 router.push({ pathname: route, params: payload });
+    //             },
+    //         });
+    //     }
 
-        // setupNotifications();
+    //     setupNotifications();
 
-        // const subscription = AppState.addEventListener("change", (state) => {
-        //     if (state === "active") {
-        //         NotificationService.syncAllNotifications();
-        //     }
-        // });
+    //     const subscription = AppState.addEventListener("change", (state) => {
+    //         if (state === "active") {
+    //             NotificationService.syncAllNotifications();
+    //         }
+    //     });
 
-        // return () => subscription.remove();
-    }, [router]);
+    //     return () => subscription.remove();
+    // }, [router]);
 
     if (error) {
         return (
