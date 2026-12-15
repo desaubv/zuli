@@ -11,7 +11,7 @@ export const taskSchema = sqliteTable("task", {
         onDelete: "cascade",
         onUpdate: "cascade"
     }),
-    id_notification: integer().notNull().references(
+    id_notification: integer().references(
         () => notificationSchema.id_notification, {
         onDelete: "set null",
         onUpdate: "cascade"

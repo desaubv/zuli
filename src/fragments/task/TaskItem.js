@@ -6,16 +6,18 @@ import {
     StyleSheet,
     useWindowDimensions
 } from "react-native";
-import * as Haptics from 'expo-haptics';
-
-import { useTheme } from "theme/useTheme";
 import { useRouter } from "expo-router";
-import { Circle, CircleCheckBig } from "lucide-react-native";
+
+import ModalConfirm from "components/modal/ModalConfirm";
 import Text from "components/Text/Text";
+
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { dateToRelativeString, toDate } from "services/datetime";
-import TaskRepository from "databaseOLD/repositories/task";
-import ModalConfirm from "components/modal/ModalConfirm";
+import { TaskController } from "controllers/task.controller";
+import { useTheme } from "theme/useTheme";
+import * as Haptics from 'expo-haptics';
+
+import { Circle, CircleCheckBig } from "lucide-react-native";
 
 const TaskItem = ({
     task,
@@ -51,13 +53,15 @@ const TaskItem = ({
     }, []);
 
     const handleDelete = async () => {
-        const result = await TaskRepository.deleteTask(id_task);
+        // const result = await TaskRepository.deleteTask(id_task);
+        const result = await TaskController.delete(id_task);
         setConfirm(false);
         onSuccess();
     }
 
     const handlePress = async () => {
-        const result = await TaskRepository.updateProgressTask(id_task, !done);
+        // const result = await TaskRepository.updateProgressTask(id_task, !done);
+        const result = await TaskController.updateProgress(id_task, !done);
         onSuccess();
     };
 

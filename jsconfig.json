@@ -16,7 +16,6 @@
             "controllers/*": ["./src/database/controllers/*"],
             "schemas/*": ["./src/database/schemas/*"],
             "database/*": ["./src/database/*"],
-            "databaseOLD/*": ["./src/old_database/*"],
 
             "theme/*": ["./theme/*"],
         }

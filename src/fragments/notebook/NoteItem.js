@@ -1,16 +1,17 @@
-import Line from 'components/layout/Line';
-import ModalConfirm from 'components/modal/ModalConfirm';
-import Text from 'components/Text/Text';
-import NoteRepository from 'databaseOLD/repositories/note';
-import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { dateToRelativeString, formatDate } from 'services/datetime';
-import { useTheme } from 'theme/useTheme';
-import * as Haptics from 'expo-haptics';
-import { NoteController } from 'controllers/note.controller';
+import { router } from 'expo-router';
 
+import ModalConfirm from 'components/modal/ModalConfirm';
+import Line from 'components/layout/Line';
+import Text from 'components/Text/Text';
+
+import { NoteController } from 'controllers/note.controller';
+import { dateToRelativeString } from 'services/datetime';
+import * as Haptics from 'expo-haptics';
+
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from 'theme/useTheme';
 
 const NoteItem = ({ note, getNotebooks }) => {    
     const { theme } = useTheme();

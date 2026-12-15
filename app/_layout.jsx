@@ -56,7 +56,6 @@ function RenderLayout() {
                         label="Tareas"
                         href="/tasks"
                         icon={CircleCheck}
-                        disabled
                     />
 
                     <NavigationItem
@@ -162,25 +161,27 @@ export default function RootLayout() {
     }, []);
 
     // NOTIFICATIONS
-    // useEffect(() => {
-    //     async function setupNotifications() {
-    //         await NotificationService.initNotifications({
-    //             onNavigate: (route, payload) => {
-    //                 router.push({ pathname: route, params: payload });
-    //             },
-    //         });
-    //     }
+    useEffect(() => {
+        if (!ready) return;
 
-    //     setupNotifications();
+        async function setupNotifications() {
+            await NotificationService.initNotifications({
+                onNavigate: (route, payload) => {
+                    router.push({ pathname: route, params: payload });
+                },
+            });
+        }
 
-    //     const subscription = AppState.addEventListener("change", (state) => {
-    //         if (state === "active") {
-    //             NotificationService.syncAllNotifications();
-    //         }
-    //     });
+        setupNotifications();
 
-    //     return () => subscription.remove();
-    // }, [router]);
+        const subscription = AppState.addEventListener("change", (state) => {
+            if (state === "active") {
+                NotificationService.syncAllNotifications();
+            }
+        });
+
+        return () => subscription.remove();
+    }, [ready, router]);
 
     if (error) {
         return (

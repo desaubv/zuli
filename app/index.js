@@ -1,14 +1,16 @@
-import Modal from "components/modal/Modal";
-import Subtitle from "components/Text/Subtitle";
-import Text from "components/Text/Text";
-import Title from "components/Text/Title";
-import Button from "components/ui/Button";
-import NotebookController from "controllers/notebook.controller";
-import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { View, StyleSheet } from "react-native";
-import { notebookRepository } from "repositories/notebook.repository";
+import { router } from "expo-router";
+
+import Subtitle from "components/Text/Subtitle";
+import Modal from "components/modal/Modal";
+import Title from "components/Text/Title";
+import Button from "components/ui/Button";
+import Text from "components/Text/Text";
+
 import NotificationService from "services/notifications/notificationService";
+import NotebookController from "controllers/notebook.controller";
+
 const { useTheme } = require("theme/useTheme");
 
 export default function HomeScreen() {
@@ -31,8 +33,10 @@ export default function HomeScreen() {
         const n = await NotificationService.createOnceNotification({
             title: "Llamar al cliente",
             body: "Confirmar entrega del pedido",
-            time: "11:44:00",
+            time: "13:00:00",
         });
+
+        console.log(n);
     }
 
     const create = async () => {
@@ -63,6 +67,7 @@ export default function HomeScreen() {
                 Bienvenido a mi aplicación.
             </Text>
 
+            <Button onPress={notification}>notification</Button>
             <Button onPress={create}>create</Button>
             <Button onPress={findAll}>findAll</Button>
 

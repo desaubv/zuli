@@ -1,28 +1,32 @@
-import ColorPicker from 'components/form/ColorPicker';
-import DateTimeInput from 'components/form/DateTimeInput';
-import Form from 'components/form/Form';
-import IconPicker from 'components/form/IconPicker';
-import Input from 'components/form/Input';
-import useForm from 'components/form/useForm';
-import AppContainer from 'components/layout/AppContainer';
-import CollapsibleSection from 'components/layout/CollapsibleSection';
-import Modal from 'components/modal/Modal';
-import Text from 'components/Text/Text';
-import Title from 'components/Text/Title';
-import Button from 'components/ui/Button';
-import TaskRepository from 'databaseOLD/repositories/task';
-import TaskGroupRepository from 'databaseOLD/repositories/task_group';
-import TaskItem from 'fragments/task/TaskItem';
-import { Boxes, CircleFadingPlus, Clock, PackagePlus, Pencil, SquareText } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { View, useWindowDimensions, StyleSheet, ScrollView } from 'react-native';
+
+import CollapsibleSection from 'components/layout/CollapsibleSection';
+import DateTimeInput from 'components/form/DateTimeInput';
+import AppContainer from 'components/layout/AppContainer';
+import ModalConfirm from 'components/modal/ModalConfirm';
+import ColorPicker from 'components/form/ColorPicker';
+import IconPicker from 'components/form/IconPicker';
+import TaskItem from 'fragments/task/TaskItem';
+import useForm from 'components/form/useForm';
+import Modal from 'components/modal/Modal';
+import Input from 'components/form/Input';
+import Title from 'components/Text/Title';
+import Button from 'components/ui/Button';
+import Text from 'components/Text/Text';
+import Form from 'components/form/Form';
+
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isLightColor } from 'services/color';
 import { isEmpty } from 'services/utilities';
 import { useTheme } from 'theme/useTheme';
-import * as Haptics from 'expo-haptics';
-import ModalConfirm from 'components/modal/ModalConfirm';
+
+import { TaskGroupController } from 'controllers/taskGroup.controller';
+import { TaskController } from 'controllers/task.controller';
 import LocalStorage from 'services/storage/LocalStorage';
+import * as Haptics from 'expo-haptics';
+
+import { Boxes, CircleFadingPlus, Clock, PackagePlus, Pencil, SquareText } from 'lucide-react-native';
 
 const TaskScreen = () => {
     const { width, height } = useWindowDimensions();
@@ -43,7 +47,8 @@ const TaskScreen = () => {
         setEditGroupModalOpened(false);
         setNewTaskModalOpened(false);
         setNewGroupModalOpened(false);
-        const result = await TaskGroupRepository.getTaskGroups();
+        // const result = await TaskGroupRepository.getTaskGroups();
+        const result = await TaskGroupController.findAll();        
         const data = result.map((t) => {
             return {
                 ...t,
@@ -222,7 +227,8 @@ const NewTaskGroupForm = ({ modalOpened, setModalOpened, onSuccess }) => {
         const { name, icon, color } = values;
 
         try {
-            const result = await TaskGroupRepository.createTaskGroup(name, color, icon);
+            // const result = await TaskGroupRepository.createTaskGroup(name, color, icon);
+            const result = await TaskGroupController.create(name, color, icon);
 
             setModalOpened(false);
             onSuccess();
@@ -311,9 +317,10 @@ const EditTaskGroupForm = ({
 
     const handleDelete = async () => {
         try {
-            await TaskGroupRepository.deleteTaskGroup(
-                taskGroup.id_task_group
-            );
+            // await TaskGroupRepository.deleteTaskGroup(
+            //     taskGroup.id_task_group
+            // );
+            await TaskGroupController.delete(taskGroup.id_task_group);
 
             setConfirm(false);
             onClose();
@@ -329,12 +336,13 @@ const EditTaskGroupForm = ({
         const { name, icon, color } = values;
 
         try {
-            await TaskGroupRepository.updateTaskGroup(
-                taskGroup.id_task_group,
-                name,
-                color,
-                icon
-            );
+            // await TaskGroupRepository.updateTaskGroup(
+            //     taskGroup.id_task_group,
+            //     name,
+            //     color,
+            //     icon
+            // );
+            await TaskGroupController.update(taskGroup.id_task_group, name, color, icon);
 
             onClose();
             onSuccess();
@@ -469,7 +477,8 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
         const { content, due_date } = values;
 
         try {
-            const result = await TaskRepository.createTask(idGroup, content, due_date);
+            // const result = await TaskRepository.createTask(idGroup, content, due_date);
+            const result = await TaskController.create(idGroup, content, due_date);
 
             onClose();
             onSuccess();
@@ -496,10 +505,10 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
 
             const notifyBefore = preferences.notifyBefore || 0;
             const now = new Date();
-            
+
             const date = new Date(dueDate);
             date.setMinutes(date.getMinutes() - notifyBefore);
-            
+
             setShowError(date <= now);
         }
 

@@ -1,8 +1,8 @@
 import { Platform } from "react-native";
 import * as Notifications from "expo-notifications";
-import NotificationRepository from "databaseOLD/repositories/notification";
-import RecurringDateRepository from "databaseOLD/repositories/recurring_date";
-import RecurringDateTimeRepository from "databaseOLD/repositories/recurring_date_time";
+import { notificationRepository } from "repositories/notification.repository";
+import { recurringDateRepository } from "repositories/recurringDate.repository";
+import { recurringDateTimeRepository } from "repositories/recurringDateTime.repository";
 import { computeNextOccurrences } from "./recurrenceEngine";
 import notificationActions from "./notificationActions";
 import {
@@ -137,7 +137,11 @@ async function createNotification({
     actions = null,
     recurrence = { type: "once", start_date: null, times: ["09:00"] },
 }) {
-    const rdResult = await RecurringDateRepository.insertRecurringDate({
+    const rdRepo = recurringDateRepository();
+    const rdtRepo = recurringDateTimeRepository();
+    const notifRepo = notificationRepository();
+
+    const createdRd = await rdRepo.create({
         type: recurrence.type || "once",
         every: recurrence.every ?? 1,
         jump: recurrence.jump ?? 0,
@@ -147,15 +151,15 @@ async function createNotification({
         value: recurrence.value ?? null,
     });
 
-    const idRecurringDate = rdResult.lastInsertRowId;
+    const idRecurringDate = createdRd.id_recurring_date;
     const times =
         Array.isArray(recurrence.times) && recurrence.times.length > 0
             ? recurrence.times
             : ["09:00"];
 
-    await RecurringDateTimeRepository.insertManyTimes(idRecurringDate, times);
+    await rdtRepo.insertManyTimes(idRecurringDate, times);
 
-    const notifResult = await NotificationRepository.insertNotification({
+    const createdNotif = await notifRepo.createNotification({
         id_recurring_date: idRecurringDate,
         title,
         body,
@@ -166,7 +170,7 @@ async function createNotification({
         enabled: 1,
     });
 
-    const idNotification = notifResult.lastInsertRowId;
+    const idNotification = createdNotif.id_notification;
     await syncNotificationById(idNotification);
 
     return idNotification;
@@ -341,7 +345,8 @@ async function createYearlyNotification({
 }
 
 async function syncNotificationById(idNotification) {
-    const row = await NotificationRepository.getNotificationById(idNotification);
+    const notifRepo = notificationRepository();
+    const row = await notifRepo.findByIdWithSchedule(idNotification);
     if (!row) return;
 
     const nowMs = Date.now();
@@ -350,7 +355,7 @@ async function syncNotificationById(idNotification) {
     if (!row.enabled) {
         if (currentScheduled.length > 0) {
             await cancelPlatformIds(currentScheduled);
-            await NotificationRepository.updateSchedulingState(idNotification, {
+            await notifRepo.updateSchedulingState(idNotification, {
                 service_id: [],
                 execution_count: row.execution_count || 0,
                 eval_index: row.eval_index || 0,
@@ -365,7 +370,7 @@ async function syncNotificationById(idNotification) {
 
     if (missingSlots === 0) {
         if (stillPending.length !== currentScheduled.length) {
-            await NotificationRepository.updateSchedulingState(idNotification, {
+            await notifRepo.updateSchedulingState(idNotification, {
                 service_id: stillPending,
                 execution_count: row.execution_count || 0,
                 eval_index: row.eval_index || 0,
@@ -389,7 +394,7 @@ async function syncNotificationById(idNotification) {
         }
     }
 
-    await NotificationRepository.updateSchedulingState(idNotification, {
+    await notifRepo.updateSchedulingState(idNotification, {
         service_id: [...stillPending, ...newlyScheduled],
         execution_count: nextExecutionCount,
         eval_index: nextEvalIndex,
@@ -398,25 +403,30 @@ async function syncNotificationById(idNotification) {
 }
 
 async function syncAllNotifications() {
-    const rows = await NotificationRepository.getEnabledNotificationsWithSchedule();
+    const notifRepo = notificationRepository();
+    const rows = await notifRepo.findEnabledWithSchedule();
     for (const row of rows) {
         await syncNotificationById(row.id_notification);
     }
 }
 
 async function toggleNotification(idNotification, enabled) {
-    await NotificationRepository.setNotificationEnabled(idNotification, enabled);
+    const notifRepo = notificationRepository();
+    await notifRepo.setEnabled(idNotification, enabled);
     await syncNotificationById(idNotification);
 }
 
 async function deleteNotification(idNotification) {
-    const row = await NotificationRepository.getNotificationById(idNotification);
+    const notifRepo = notificationRepository();
+    const rdRepo = recurringDateRepository();
+
+    const row = await notifRepo.findByIdWithSchedule(idNotification);
     if (row) {
         const scheduled = parseScheduledList(row.service_id);
         await cancelPlatformIds(scheduled);
-        await NotificationRepository.deleteNotification(idNotification);
+        await notifRepo.delete(idNotification);
         if (row.id_recurring_date) {
-            await RecurringDateRepository.deleteRecurringDate(row.id_recurring_date);
+            await rdRepo.delete(row.id_recurring_date);
         }
     }
 }
