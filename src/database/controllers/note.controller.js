@@ -5,7 +5,7 @@ export class NoteController {
         const repository = noteRepository();
 
         try {
-            const result = await repository.create({ id_notebook: idNotebook });
+            const result = await repository.create({ id_notebook: idNotebook, title: "", content: "" });
             return result;
         } catch (err) {
             console.log(err);

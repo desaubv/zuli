@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, AppState, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Platform, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import NotificationService from "services/notifications/notificationService";
@@ -119,18 +119,47 @@ export default function RootLayout() {
     })
 
     // DATABASE
+    // DATABASE
     const [ready, setReady] = useState(false);
     const [error, setError] = useState(null);
-    
-    useEffect(() => {
-        initializeDatabase()
-            .then(() => setReady(true))
-            .catch((err) => {
-                console.log(err);
-                setError(err);
-            });
-    }, []);
 
+    useEffect(() => {
+        let cancelled = false;
+
+        async function init() {
+            if (Platform.OS === "web" && typeof window !== "undefined" && !window.crossOriginIsolated) {
+                if ("serviceWorker" in navigator) {
+                    const reg = await navigator.serviceWorker.register("/coi-serviceworker.js");
+
+                    // Si aún no controla la página, recargar una vez para aplicar COOP/COEP
+                    if (!navigator.serviceWorker.controller) {
+                        const sw = reg.installing || reg.waiting || reg.active;
+                        if (sw && sw.state !== "activated") {
+                            await new Promise((resolve) => {
+                                sw.addEventListener("statechange", () => {
+                                    if (sw.state === "activated") resolve();
+                                });
+                            });
+                        }
+                        window.location.reload();
+                        return;
+                    }
+                }
+            }
+
+            await initializeDatabase();
+            if (!cancelled) setReady(true);
+        }
+
+        init().catch((err) => {
+            console.log(err);
+            if (!cancelled) setError(err);
+        });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // NOTIFICATIONS
     useEffect(() => {
