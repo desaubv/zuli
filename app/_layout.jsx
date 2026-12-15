@@ -43,6 +43,7 @@ function RenderLayout() {
                         label="Inicio"
                         href="/"
                         icon={House}
+                        disabled
                     />
 
                     <NavigationItem

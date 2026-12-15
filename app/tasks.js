@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, useWindowDimensions, StyleSheet, ScrollView } from 'react-native';
 
 import CollapsibleSection from 'components/layout/CollapsibleSection';
@@ -27,11 +27,16 @@ import * as Haptics from 'expo-haptics';
 
 import { Boxes, CircleFadingPlus, Clock, PackagePlus, Pencil, SquareText } from 'lucide-react-native';
 import PreferencesStorage from 'storage/PreferencesStorage';
+import { useLocalSearchParams } from 'expo-router';
 
 const TaskScreen = () => {
     const { width, height } = useWindowDimensions();
+    const { id_group } = useLocalSearchParams();
     const insets = useSafeAreaInsets();
     const { theme } = useTheme();
+
+    const scrollRef = useRef(null);
+    const taskGroupRef = useRef(null);
 
     const isMobile = width < 768;
 
@@ -41,27 +46,42 @@ const TaskScreen = () => {
     const [editGroupModalOpened, setEditGroupModalOpened] = useState(false);
     const [newTaskModalOpened, setNewTaskModalOpened] = useState(false);
 
-
     const getTasks = async () => {
         setSelectedTaskGroup(null);
         setEditGroupModalOpened(false);
         setNewTaskModalOpened(false);
         setNewGroupModalOpened(false);
-        // const result = await TaskGroupRepository.getTaskGroups();
-        const result = await TaskGroupController.findAll();        
+
+        const result = await TaskGroupController.findAll();
         const data = result.map((t) => {
             return {
                 ...t,
                 tasks: JSON.parse(t.tasks)
             }
         });
-
         setTaskGroups(data);
     }
+
+    const scrollToElement = () => {
+        taskGroupRef.current?.measureLayout(
+            scrollRef.current,
+            (x, y) => {
+                scrollRef.current?.scrollTo({
+                    y,
+                    animated: true,
+                });
+            },
+            () => console.log("No se pudo encontrar el elemento")
+        );
+    };
 
     useEffect(() => {
         getTasks();
     }, []);
+
+    useEffect(() => {
+        scrollToElement();
+    }, [scrollRef, taskGroupRef])
 
     const styles = StyleSheet.create({
         listContainer: {
@@ -102,6 +122,7 @@ const TaskScreen = () => {
     return (
         <View style={{ flex: 1 }}>
             <ScrollView
+                ref={scrollRef}
                 style={{ flex: 1 }}
                 showsVerticalScrollIndicator={false}
             >
@@ -115,10 +136,12 @@ const TaskScreen = () => {
                         {
                             taskGroups.map((group) => (
                                 <CollapsibleSection
+                                    ref={group.id_task_group == id_group ? taskGroupRef : undefined}
                                     key={"task-group-" + group.id_task_group}
                                     title={group.name}
                                     icon={group.icon}
                                     color={group.color}
+                                    defaultExpanded={!id_group ? true : group.id_task_group == id_group}
                                     colorBackground
 
                                     numOfElements={group.tasks?.length || "0"}

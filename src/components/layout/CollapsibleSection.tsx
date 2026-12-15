@@ -1,5 +1,16 @@
-import React, { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import React, {
+    ComponentRef,
+    forwardRef,
+    useState,
+    type ReactNode,
+} from "react";
+
+import {
+    Pressable,
+    StyleSheet,
+    View,
+} from "react-native";
+
 import { ChevronDown, ChevronUp } from "lucide-react-native";
 
 import Subtitle from "components/Text/Subtitle";
@@ -20,117 +31,134 @@ export interface CollapsibleSectionProps {
     children?: ReactNode;
 }
 
-const CollapsibleSection: React.FC<CollapsibleSectionProps> = ({
-    title,
-    color,
-    icon,
-    colorBackground = false,
-    numOfElements,
-    noElementsText = "Sin elementos",
-    defaultExpanded = true,
-    onLongPress,
-    children,
-}) => {
-    const { theme } = useTheme();
-    const [expanded, setExpanded] = useState(defaultExpanded);
-
-    const bgColor = color ?? theme.colors.primary;
-
-    const styles = StyleSheet.create({
-        container: {
-            ...(colorBackground
-                ? {
-                      backgroundColor: bgColor + "20",
-                      padding: theme.spacing.md,
-                      borderRadius: theme.radius.md,
-                  }
-                : {}),
-
-            width: "100%",
-            paddingBottom: theme.spacing.md,
+const CollapsibleSection = forwardRef<
+    ComponentRef<typeof View>,
+    CollapsibleSectionProps
+>(
+    (
+        {
+            title,
+            color,
+            icon,
+            colorBackground = false,
+            numOfElements,
+            noElementsText = "Sin elementos",
+            defaultExpanded = true,
+            onLongPress,
+            children,
         },
+        ref
+    ) => {
+        const { theme } = useTheme();
+        const [expanded, setExpanded] = useState(defaultExpanded);
 
-        items: {
-            width: "100%",
-            flexDirection: "row",
-            flexWrap: "wrap",
-            justifyContent: "flex-start",
-            columnGap: "1%",
-            rowGap: theme.spacing.sm,
-        },
+        const bgColor = color ?? theme.colors.primary;
 
-        body: {
-            width: "100%",
-            gap: theme.spacing.xs,
-            marginBottom: theme.spacing.sm,
-        },
+        const styles = StyleSheet.create({
+            container: {
+                ...(colorBackground
+                    ? {
+                          backgroundColor: bgColor + "20",
+                          padding: theme.spacing.md,
+                          borderRadius: theme.radius.md,
+                      }
+                    : {}),
 
-        title: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: theme.spacing.sm,
-        },
+                width: "100%",
+                paddingBottom: theme.spacing.md,
+            },
 
-        line: {
-            width: "100%",
-            height: 3,
-            backgroundColor: bgColor,
-        },
-        icon: {
-            marginLeft: "auto",
-        },
+            items: {
+                width: "100%",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                justifyContent: "flex-start",
+                columnGap: "1%",
+                rowGap: theme.spacing.sm,
+            },
 
-        auxText: {
-            textAlign: "center",
-            paddingHorizontal: theme.spacing.md,
-            fontFamily: theme.text.fonts.regular,
-        },
-    });
+            body: {
+                width: "100%",
+                gap: theme.spacing.xs,
+                marginBottom: theme.spacing.sm,
+            },
 
-    return (
-        <View style={styles.container}>
-            <Pressable
-                style={styles.body}
-                onPress={() => setExpanded(!expanded)}
-                onLongPress={onLongPress}
+            title: {
+                flexDirection: "row",
+                alignItems: "center",
+                gap: theme.spacing.sm,
+            },
+
+            line: {
+                width: "100%",
+                height: 3,
+                backgroundColor: bgColor,
+            },
+
+            icon: {
+                marginLeft: "auto",
+            },
+
+            auxText: {
+                textAlign: "center",
+                paddingHorizontal: theme.spacing.md,
+                fontFamily: theme.text.fonts.regular,
+            },
+        });
+
+        return (
+            <View
+                ref={ref}
+                style={styles.container}
             >
-                <View style={styles.title}>
-                    <DynamicIcon
-                        strokeWidth={2.5}
-                        name={icon}
-                        size={24}
-                        color={color ? color : theme.colors.primary}
-                    />
-                    <Subtitle>
-                        {title}
-                        {numOfElements === undefined ||
-                        numOfElements === null ||
-                        numOfElements === false
-                            ? null
-                            : ` (${numOfElements})`}
-                    </Subtitle>
+                <Pressable
+                    style={styles.body}
+                    onPress={() => setExpanded(!expanded)}
+                    onLongPress={onLongPress}
+                >
+                    <View style={styles.title}>
+                        <DynamicIcon
+                            strokeWidth={2.5}
+                            name={icon}
+                            size={24}
+                            color={color ?? theme.colors.primary}
+                        />
 
-                    {expanded ? (
-                        <ChevronUp style={styles.icon} />
-                    ) : (
-                        <ChevronDown style={styles.icon} />
-                    )}
-                </View>
+                        <Subtitle>
+                            {title}
+                            {numOfElements === undefined ||
+                            numOfElements === null ||
+                            numOfElements === false
+                                ? null
+                                : ` (${numOfElements})`}
+                        </Subtitle>
 
-                <View style={styles.line} />
-            </Pressable>
+                        {expanded ? (
+                            <ChevronUp style={styles.icon} />
+                        ) : (
+                            <ChevronDown style={styles.icon} />
+                        )}
+                    </View>
 
-            {expanded ? (
-                <View style={styles.items}>
-                    {children}
+                    <View style={styles.line} />
+                </Pressable>
 
-                    {isEmpty(children) && (
-                        <Text style={styles.auxText}>{noElementsText}</Text>
-                    )}
-                </View>
-            ) : null}
-        </View>
-    );
-};
+                {expanded && (
+                    <View style={styles.items}>
+                        {children}
+
+                        {isEmpty(children) && (
+                            <Text style={styles.auxText}>
+                                {noElementsText}
+                            </Text>
+                        )}
+                    </View>
+                )}
+            </View>
+        );
+    }
+);
+
+CollapsibleSection.displayName = "CollapsibleSection";
 
 export default CollapsibleSection;

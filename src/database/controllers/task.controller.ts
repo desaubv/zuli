@@ -10,6 +10,7 @@ function makeTitle(notifyBefore = 0): string {
 }
 
 async function scheduleTaskNotification(
+    id_task_group: number,
     content: string,
     dueDate: string | number | Date
 ): Promise<number> {
@@ -25,7 +26,7 @@ async function scheduleTaskNotification(
     return await NotificationService.createOnceNotification({
         title: makeTitle(notifyBefore),
         body: content,
-        route: "/tasks",
+        route: "/tasks?id_group="+id_task_group,
         type: "redirect",
         date,
         time,
@@ -49,6 +50,7 @@ export class TaskController {
 
             if (due_date) {
                 const newNotification = await scheduleTaskNotification(
+                    id_task_group,
                     content,
                     due_date
                 );
@@ -94,6 +96,7 @@ export class TaskController {
                     });
                 } else {
                     const newNotification = await scheduleTaskNotification(
+                        task.id_task_group,
                         task.content,
                         task.due_date
                     );
