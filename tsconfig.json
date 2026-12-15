@@ -5,24 +5,27 @@
     "paths": {
       "app/*": ["./app/*"],
       "assets/*": ["./assets/*"],
-      "constants/*": ["./constants/*"],
+      "config/*": ["./src/config/*"],
+
       "components/*": ["./src/components/*"],
       "fragments/*": ["./src/fragments/*"],
       "screens/*": ["./src/screens/*"],
+
       "notifications/*": ["./src/services/notifications/*"],
+      "storage/*": ["./src/services/storage/*"],
       "services/*": ["./src/services/*"],
+
       "repositories/*": ["./src/database/repositories/*"],
       "controllers/*": ["./src/database/controllers/*"],
       "schemas/*": ["./src/database/schemas/*"],
       "database/*": ["./src/database/*"],
+
       "theme/*": ["./theme/*"]
     }
   },
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "**/*.tsx"
   ],
   "exclude": [
     "node_modules"

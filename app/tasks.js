@@ -23,10 +23,10 @@ import { useTheme } from 'theme/useTheme';
 
 import { TaskGroupController } from 'controllers/taskGroup.controller';
 import { TaskController } from 'controllers/task.controller';
-import LocalStorage from 'services/storage/LocalStorage';
 import * as Haptics from 'expo-haptics';
 
 import { Boxes, CircleFadingPlus, Clock, PackagePlus, Pencil, SquareText } from 'lucide-react-native';
+import PreferencesStorage from 'storage/PreferencesStorage';
 
 const TaskScreen = () => {
     const { width, height } = useWindowDimensions();
@@ -465,7 +465,7 @@ const NewTaskForm = ({ idGroup, modalOpened, setModalOpened, onSuccess, onClose 
     const [preferences, setPreferences] = useState({});
     useEffect(() => {
         const getReferences = async () => {
-            const config = await LocalStorage.getConfig();
+            const config = PreferencesStorage.getConfig();
 
             setPreferences(config.tasks);
         }

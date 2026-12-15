@@ -16,8 +16,8 @@ import {
     Sun
 } from 'lucide-react-native';
 import SegmentedControl from 'components/ui/SegmentedControl';
-import LocalStorage from 'services/storage/LocalStorage';
 import { isEmpty } from 'services/utilities';
+import PreferencesStorage from 'storage/PreferencesStorage';
 
 const Col = ({ children, label, icon = null }) => {
     const { theme } = useTheme();
@@ -128,7 +128,7 @@ const PreferencesScreen = () => {
 
     const [preferences, setPreferences] = useState({});
     const getReferences = async () => {
-        const config = await LocalStorage.getConfig();
+        const config = PreferencesStorage.getConfig();
         setPreferences(config);
     }
 
@@ -153,7 +153,7 @@ const PreferencesScreen = () => {
     const handleChangePreference = async (key, value) => {
         const prevPreferences = { ...preferences };
         setNestedValue(prevPreferences, key, value);
-        await LocalStorage.setConfig(prevPreferences);
+        PreferencesStorage.setConfig(prevPreferences);
         getReferences();
     }
 

@@ -13,8 +13,8 @@ import {
     getFontSize as calculateFontSize,
     type FontScaleKey,
 } from "./fontScale";
+import PreferencesStorage from "storage/PreferencesStorage";
 
-import LocalStorage from "services/storage/LocalStorage";
 
 export interface ThemeContextValue {
     theme: Theme;
@@ -48,7 +48,7 @@ export function ThemeProvider({
         let mounted = true;
 
         async function loadConfig() {
-            const config = await LocalStorage.getConfig();
+            const config = PreferencesStorage.getConfig();
 
             if (!mounted) return;
 
@@ -85,8 +85,7 @@ export function ThemeProvider({
         }
 
         setThemeName(name);
-
-        await LocalStorage.setConfig({
+        PreferencesStorage.setConfig({
             theme: name,
         });
     }
@@ -97,8 +96,7 @@ export function ThemeProvider({
         }
 
         setFontSizeState(size);
-
-        await LocalStorage.setConfig({
+        PreferencesStorage.setConfig({
             fontSize: size,
         });
     }

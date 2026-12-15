@@ -10,6 +10,7 @@ import Text from "components/Text/Text";
 
 import NotificationService from "services/notifications/notificationService";
 import NotebookController from "controllers/notebook.controller";
+import PreferencesStorage from "storage/PreferencesStorage";
 
 const { useTheme } = require("theme/useTheme");
 
@@ -19,7 +20,7 @@ export default function HomeScreen() {
     const [modal, setModal] = useState(false);
 
     useEffect(() => {
-        router.replace("/notebooks");
+       // router.replace("/notebooks");
     }, []);
 
     const styles = StyleSheet.create({
@@ -47,6 +48,10 @@ export default function HomeScreen() {
         console.log(await NotebookController.findAll());
     }
 
+    const preferences = () => {
+        console.log(PreferencesStorage.getConfig());
+    }
+
     return (
         <View style={styles.container}>
             <Title
@@ -67,6 +72,7 @@ export default function HomeScreen() {
                 Bienvenido a mi aplicación.
             </Text>
 
+            <Button onPress={preferences}>preferences</Button>
             <Button onPress={notification}>notification</Button>
             <Button onPress={create}>create</Button>
             <Button onPress={findAll}>findAll</Button>

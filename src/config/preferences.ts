@@ -1,7 +1,7 @@
 import type { FontScaleKey } from "theme/fontScale";
 import type { ThemeName } from "theme/themes";
 
-export interface AppConfig {
+export interface AppPreferences {
     theme: ThemeName;
     fontSize?: FontScaleKey;
     tasks: {
@@ -9,11 +9,9 @@ export interface AppConfig {
     };
 }
 
-export const DEFAULT_CONFIG: AppConfig = {
+export const DEFAULT_PREFERENCES: AppPreferences = {
     theme: "light",
     tasks: {
         notifyBefore: 0,
     },
 };
-
-export const CONFIG_KEY = "@zuli:app-config";

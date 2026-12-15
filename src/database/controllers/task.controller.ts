@@ -2,7 +2,7 @@ import NotificationService from "notifications/notificationService";
 import { taskRepository } from "repositories/task.repository";
 import type { TaskRow } from "schemas/task.schema";
 import { dateToString } from "services/datetime";
-import LocalStorage from "services/storage/LocalStorage";
+import PreferencesStorage from "storage/PreferencesStorage";
 
 function makeTitle(notifyBefore = 0): string {
     if (notifyBefore === 0) return "La tarea ha expirado";
@@ -13,7 +13,7 @@ async function scheduleTaskNotification(
     content: string,
     dueDate: string | number | Date
 ): Promise<number> {
-    const config = await LocalStorage.getConfig();
+    const config = PreferencesStorage.getConfig();
     const notifyBefore = config.tasks?.notifyBefore || 0;
 
     const dateObj = new Date(dueDate);

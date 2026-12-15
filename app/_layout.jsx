@@ -43,7 +43,6 @@ function RenderLayout() {
                         label="Inicio"
                         href="/"
                         icon={House}
-                        disabled
                     />
 
                     <NavigationItem
@@ -118,10 +117,8 @@ export default function RootLayout() {
     })
 
     // DATABASE
-    // DATABASE
     const [ready, setReady] = useState(false);
     const [error, setError] = useState(null);
-
     useEffect(() => {
         let cancelled = false;
 
